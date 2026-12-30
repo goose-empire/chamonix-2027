@@ -148,7 +148,7 @@ const EXTI='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="n
 const PINI='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s7-6.3 7-11.5a7 7 0 0 0-14 0c0 5.2 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/></svg>';
 const SEENI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Прочитано"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const FORK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/></svg>';
-const IC={set:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.4 3.8-6.8 8-6.8s7.3 2.4 8 6.8"/>',today:'<path d="M4 7h16v13H4zM4 11h16M9 4v5M15 4v5"/>',shower:'<path d="M4 21V7.5A3.5 3.5 0 0 1 7.5 4h3A3.5 3.5 0 0 1 14 7.5V9"/><path d="M8.5 13.5a5.5 4.5 0 0 1 11 0z"/><path d="M10 17l-.6 1.6M14 17v1.8M18 17l.6 1.6M11.8 20.5v.6M16.2 20.5v.6"/>',res:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8l2 3"/>',house:'<path d="M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>',group:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 5.4"/>'};
+const IC={set:'<path d="M5.6 9.4A3.1 3.1 0 1 1 9.3 5.3a9.5 9.5 0 0 1 5.4 0 3.1 3.1 0 1 1 3.7 4.1A7.6 7.6 0 0 1 20 13.6C20 18 16.4 20.5 12 20.5S4 18 4 13.6a7.6 7.6 0 0 1 1.6-4.2z"/><path stroke-width="2.4" d="M9 12v.01M15 12v.01"/><path d="M9.6 15.4a2.8 2.8 0 0 0 4.8 0"/>',today:'<path d="M4 7h16v13H4zM4 11h16M9 4v5M15 4v5"/>',shower:'<path d="M4 21V7.5A3.5 3.5 0 0 1 7.5 4h3A3.5 3.5 0 0 1 14 7.5V9"/><path d="M8.5 13.5a5.5 4.5 0 0 1 11 0z"/><path d="M10 17l-.6 1.6M14 17v1.8M18 17l.6 1.6M11.8 20.5v.6M16.2 20.5v.6"/>',res:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8l2 3"/>',house:'<path d="M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>',group:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 5.4"/>'};
 const TABS=[['today','Сьогодні'],['res','Курорти'],['house','Хата'],['group','Група'],['set','Профіль']];
 
 function myBook(d){return ses(d).map(s=>{const k=Object.keys(S.book).find(k=>k.startsWith(d+'-'+s+'-')&&S.book[k]===me());if(!k)return null;const[, ,b,i]=k.split('-');return SL[s].t+' '+tm(SL[s].s+SLEN()*i)+' · '+S.baths[b]}).filter(Boolean)}
@@ -168,7 +168,7 @@ const sees=f=>on(f)||isA();
 const unseen=f=>on(f)&&S.fresh?.[f]&&!S.fresh[f].seen.includes(me());
 function markSeen(){FEAT.forEach(([f,,,,tab])=>{if(!unseen(f)||S.page)return;if(S.tab===tab&&(f!=='poll'||S.gsub==='food')&&(f!=='shower'||S.hsub==='shower')&&(f!=='rooms'||S.hsub!=='shower'))S.fresh[f].seen.push(me())})}
 const lockbar=f=>isA()&&!on(f)?`<div class="lockbar"><span>🔒 Учасники ще не бачать: ${esc(FD(f)[2].toLowerCase())}</span><button data-a="featOn" data-v="${f}">Відкрити</button></div>`:'';
-const locked=f=>{const[,ic,t,d]=FD(f);return `<div class="lock"><span class="li">${ic}</span><h3>${t} — згодом</h3><p>${d}. Відкриється за кілька днів до поїздки, ми повідомимо.</p></div>`};
+const locked=f=>{const[,ic,t,d]=FD(f);return `<div class="lock"><span class="li">${ic}</span><h3>${t} — згодом</h3><p>${d}. Відкриється за кілька днів до поїздки, я повідомлю.</p></div>`};
 function newCard(){const n=FEAT.filter(([f])=>unseen(f));if(!n.length||isA())return '';return `<div class="newc"><h3>✨ Нове в подорожі</h3>${n.map(([f,ic,t,d,tab])=>`<button data-a="openFeat" data-v="${f}"><span>${ic}</span><span><b>${t}</b><small>${d}</small></span><i>${FWDI}</i></button>`).join('')}</div>`}
 function linksHTML(){const ad=isA(),b=(k,cls,ic,l)=>linkOK(k)?`<a class="btn ${cls}" href="${esc(S[k])}" target="_blank" rel="noopener">${ic}${l}</a>`:ad?`<button class="btn addl" data-a="adminLinks">+ ${l}</button>`:'';
  const tg=b('tg','tg',TGI,'Чат у Telegram'),sp=b('spotify','sp',SPI,'Spotify'),dz=b('deezer','dz',DZI,'Deezer');
@@ -181,7 +181,7 @@ function vPre(){const soon=FEAT.filter(([f])=>!on(f));
  <button data-a="goTaste"><span>😋</span><span><b>Відміть, що любиш їсти</b><small>З топу оберемо вечері</small></span><i>${FWDI}</i></button>
  <button data-a="tab" data-v="res"><span>🏔️</span><span><b>Подивись курорти й траси</b><small>Must have і що оминати новачкам</small></span><i>${FWDI}</i></button>
  <button data-a="hsub0" data-v="house"><span>🏡</span><span><b>Глянь на нашу хату</b><small>Фото, адреса, прання</small></span><i>${FWDI}</i></button></div>
- ${soon.length?`<div class="soonc"><span>🔒</span><p>Більше деталей і функцій відкриється ближче до подорожі. Ми повідомимо!</p></div>`:''}
+ ${soon.length?`<div class="soonc"><span>🔒</span><p>Більше деталей і функцій відкриється ближче до подорожі. Я повідомлю!</p></div>`:''}
  ${linksHTML()}`}
 function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  return (Date.now()<START?cdHTML():'')+strip(S.sel,'sel')+`<section class="dayhead"><p class="lbl">${wd(x.d)}, ${x.d} лютого${x.d===S.today?' · сьогодні':''}</p><h2>${esc(dtitle(x))}</h2>${x.note?`<p class="note">${esc(x.note)}</p>`:''}</section>
@@ -194,7 +194,19 @@ function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  `}
 
 let ED=null;
-const erow=(g,i,it)=>`<div class="erow"><input class="in" type="text" inputmode="numeric" maxlength="5" placeholder="19:30" aria-label="Час" data-r="${g}.${i}.t" value="${esc(it.t)}"><input class="in" aria-label="Що відбувається" data-r="${g}.${i}.l" value="${esc(it.l)}" placeholder="Що відбувається"><button class="x" data-a="edDel" data-v="${g}.${i}" aria-label="Видалити">✕</button></div>`;
+// Перетягування: години стоять на місці, рухаються лише самі пункти, тож день завжди за порядком часу
+function edMove(g,i,j){edSync();const a=ED[g],ts=sortT(a.map(x=>({t:x.t}))).map(x=>x.t),b=a.map(({t,...x})=>x);b.splice(j,0,...b.splice(i,1));ED[g]=b.map((x,k)=>({t:ts[k],...x}));render()}
+let DG=null;
+function dgMove(){if(!DG)return;const{rows,i,tops}=DG,v=$('view');let dy=DG.y-DG.y0+v.scrollTop-DG.s0;dy=Math.max(tops[0]-tops[i],Math.min(tops[tops.length-1]-tops[i],dy));
+ const c=tops[i]+dy;let j=0;tops.forEach((t,k)=>{if(Math.abs(t-c)<Math.abs(tops[j]-c))j=k});DG.j=j;
+ rows.forEach((r,k)=>r.style.setProperty('--dy',(k===i?dy:k>i&&k<=j?tops[k-1]-tops[k]:k<i&&k>=j?tops[k+1]-tops[k]:0)+'px'))}
+function dgTick(){if(!DG)return;const v=$('view'),b=v.getBoundingClientRect(),up=b.top+56-DG.y,dn=DG.y-(b.bottom-120);if(up>0||dn>0){v.scrollTop+=up>0?-Math.min(10,up/4):Math.min(10,dn/4);dgMove()}requestAnimationFrame(dgTick)}
+function dgEnd(ok){if(!DG)return;const{g,i,j,rows}=DG;DG=null;rows.forEach(r=>{r.classList.remove('drag');r.style.removeProperty('--dy')});rows[0]?.parentElement.classList.remove('dragging');
+ if(ok&&j!==i){edMove(g,i,j);pop(document.querySelector(`#view [data-g="${g}"]`)?.children[j])}}
+
+const GRIP='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5.5" r="1.8"/><circle cx="15" cy="5.5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18.5" r="1.8"/><circle cx="15" cy="18.5" r="1.8"/></svg>';
+const elist=g=>`<div class="elist" data-g="${g}">${ED[g].map((it,i)=>erow(g,i,it)).join('')}</div>`;
+const erow=(g,i,it)=>`<div class="erow"><input class="in" type="text" inputmode="numeric" maxlength="5" placeholder="19:30" aria-label="Час" data-r="${g}.${i}.t" value="${esc(it.t)}"><button class="grip" data-grip="${i}" aria-label="Перетягнути: ${esc(it.l||'пункт')}">${GRIP}</button><input class="in" aria-label="Що відбувається" data-r="${g}.${i}.l" value="${esc(it.l)}" placeholder="Що відбувається"><button class="x" data-a="edDel" data-v="${g}.${i}" aria-label="Видалити">✕</button></div>`;
 function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items.some(it=>it.l===p[1]||(p[2]&&it.k===p[2])));
  return `<div class="back"><button data-a="edCancel">${BACKI}Скасувати</button></div>
  <section class="sec" style="margin-top:4px"><h2>${wd(x.d)}, ${x.d} лютого</h2><p>Сторінка дня: усе, що побачать учасники</p></section>
@@ -202,7 +214,7 @@ function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items
  <label class="f"><span>Курорт</span><select class="in" data-r="res"><option value="">Без курорту</option>${S.res.map(r=>`<option value="${r.id}" ${r.id===x.res?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
  <label class="f"><span>Назва дня</span><input class="in" data-r="title" value="${esc(x.title)}" placeholder="Порожньо — назва курорту"></label>
  <label class="f"><span>Примітка для всіх</span><input class="in" data-r="note" value="${esc(x.note)}" placeholder="Необов’язково"></label>
- <h3 style="font-size:17px;margin-top:24px">Розклад</h3>${x.items.map((it,i)=>erow('items',i,it)).join('')}
+ <h3 style="font-size:17px;margin-top:24px">Розклад</h3>${x.items.length>1?'<p class="note">Перетягуй за крапки: пункти міняються місцями, час лишається</p>':''}${elist('items')}
  ${miss.length?`<div class="quick">${miss.map(([p,i])=>`<button data-a="edPre" data-v="${i}">+ ${esc(p[1])}</button>`).join('')}</div>`:''}
  <div class="btns"><button class="btn ghost" data-a="edAdd" data-v="items">+ Свій пункт</button></div>
  <h3 style="font-size:17px;margin-top:24px">Вечеря</h3>
@@ -210,20 +222,21 @@ function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items
  <input class="in" style="margin-top:8px" data-r="dinX" placeholder="Або своя страва" maxlength="40">
  <div class="btns"><button class="btn ghost" data-a="edPoll">🗳 ${x.poll?'Варіанти голосування: '+x.poll.opts.map(emo).join(' '):'Налаштувати голосування'}</button></div>
  <p class="note">${x.poll?'Зараз іде голосування. Вибери «Вечеря в місті» чи страву — і воно вимкнеться.':'«Голосування групи» — люди самі виберуть страву з трьох найпопулярніших.'}</p><p class="note">Голоси групи за вечері — на вкладці Група → Їжа.</p>
- <h3 style="font-size:17px;margin-top:24px">Вечір</h3>${x.eve.map((it,i)=>erow('eve',i,it)).join('')||'<p class="note">Планів ще нема</p>'}
+ <h3 style="font-size:17px;margin-top:24px">Вечір</h3>${x.eve.length?elist('eve'):'<p class="note">Планів ще нема</p>'}
  <div class="btns"><button class="btn ghost" data-a="edAdd" data-v="eve">+ План на вечір</button></div>
  <p class="note">Пункти самі стануть за часом після збереження.</p></div>
  <div class="savebar"><button class="btn wide" data-a="edSave">Зберегти день</button></div>`}
 function edSync(){document.querySelectorAll('#view [data-r]').forEach(el=>{const p=el.dataset.r.split('.');if(p.length===1)ED[p[0]]=el.value;else{const v=p[2]==='t'?normT(el.value):el.value;ED[p[0]][+p[1]][p[2]]=v}})}
 
 function vShower(){if(!sees('shower'))return locked('shower');return lockbar('shower')+vShowerFull()}
+const SESI={m:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',e:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>'};
 function vShowerFull(){const d=S.shDay,ss=ses(d);if(!ss.includes(S.shSes))S.shSes=ss[0];const s=S.shSes,c=SL[s];let free=0;
  const rows=Array.from({length:c.n},(_,i)=>`<div class="gr"><time>${tm(c.s+SLEN()*i)}</time>${[0,1].map(b=>{const k=`${d}-${s}-${b}-${i}`,u=S.book[k];
   if(!u){free++;return `<button class="slot" data-k="${k}" data-a="book" data-v="${k}">Вільно</button>`}
   if(u===me())return `<button class="slot mine" data-k="${k}" data-a="unbook" data-v="${k}"><b>Ти</b><span>скасувати</span></button>`;
   const p=U(u);return `<button class="slot busy" data-k="${k}" ${isA()?`data-a="free" data-v="${k}"`:'disabled'}><span class="av">${p.ava}</span><span class="nm">${esc(p.name)}</span></button>`}).join('')}</div>`).join('');
  const mine=k=>{const x=Object.keys(S.book).find(q=>q.startsWith(d+'-'+k+'-')&&S.book[q]===me());return x?tm(SL[k].s+SLEN()*x.split('-')[3]):''};
- return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}>${SL[k].t}<small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'ще не записаний'):'—'}</small></button>`}).join('')}</div>
+ return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}><span class="sgi">${SESI[k]}${SL[k].t}</span><small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'ще не записаний'):'—'}</small></button>`}).join('')}</div>
  
  <div class="grid"><div class="gh"><span></span>${E('span','baths.0',S.baths[0])}${E('span','baths.1',S.baths[1])}</div>${rows}</div>
  <div class="legend"><span><i style="background:var(--st)"></i>Твій</span><span><i style="background:var(--soft)"></i>Зайнято</span><span><i style="border:1.5px dashed var(--line)"></i>Вільно</span></div>
@@ -242,15 +255,15 @@ function assignSheet(k){const[d,s,b,i]=k.split('-'),cur=S.book[k];
 const GAL=[['assets/img/h-outside.jpg','Шале ззовні'],['assets/img/h-yard.jpg','Вхід і подвір’я'],['assets/img/h-living.jpg','Вітальня з підвісним каміном'],['assets/img/h-lounge.jpg','Вітальня'],['assets/img/h-kitchen.jpg','Кухня'],['assets/img/h-bed1.jpg','Спальня під дахом'],['assets/img/h-bed2.jpg','Спальня'],['assets/img/h-kids.jpg','Кімната з двома ліжками'],['assets/img/h-bath.jpg','Ванна кімната'],['assets/img/h-shower.jpg','Душова']];
 const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${esc(x.n)}</b>${x.p?`<span>${esc(x.p)}</span>`:''}</div><i>${EXTI}</i></a></li>`;
 
-const eur=n=>n.toFixed(2).replace('.',',').replace(',00','');
+const eur=n=>n.toFixed(2).replace('.',',').replace(',00','')+'<i>€</i>';
 const rentT=(h,c,l)=>`<div class="wt rt"><div class="wh"><b>${h}</b><span>${c}</span><span>Боти</span><span>Шолом</span><span>Разом</span></div>${l.map(([n,...x])=>`<div class="wr"><b>${n}</b>${x.map(v=>`<span>${eur(v)}</span>`).join('')}<span class="tot">${eur(x.reduce((a,v)=>a+v,0))}</span></div>`).join('')}</div>`;
-const rentHTML=()=>(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Рівень','Лижі',RENT.ski)+rentT('🏂 Рівень','Борд',RENT.brd)+`<ul class="links">${lnk(RENT)}</ul>`;
+const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
 function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
  <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
- <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого. Онлайн-ціни в € на 30.12.2026.</p>${rentHTML()}</section>
+ <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого</p>${rentHTML()}</section>
  <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
 
 function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x=>x.res===r.id),ad=isA();
@@ -283,7 +296,8 @@ function roomsHTML(){const ad=isA(),cap=S.rooms.reduce((a,r)=>a+r.cap,0),placed=
  ${ad?`<div class="arow"><button data-a="cap" data-v="${i}.-1" aria-label="Мінус місце">− місце</button><button data-a="cap" data-v="${i}.1" aria-label="Плюс місце">+ місце</button><button data-a="roomSh" data-v="${i}" aria-pressed="${r.sh}">З душовою</button></div>`:''}</article>`}).join('')}
  ${un.length?`<p class="note" style="margin:10px 16px 0">Ще без спальні: ${un.map(u=>u.ava+' '+esc(u.name)).join(', ')}</p>`:''}
  <p class="demo">Розселятися може кожен: тап по вільному місцю — поселити, по людині — прибрати.${ad?' Місця й душову міняє тільки адмін.':''}</p>`}
-const hseg=()=>`<div class="seg" style="margin-top:16px">${[['house','Хата'],['shower','Душ']].map(([k,l])=>`<button data-a="hsub" data-v="${k}" aria-pressed="${(S.hsub||'house')===k}">${l}</button>`).join('')}</div>`;
+const HSI={house:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg>',shower:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21V6.8a4.3 4.3 0 0 1 8.6 0V8M7 13.5a5.7 5.7 0 0 1 11.4 0zM9 17.3l-.7 3M12.7 17.3v3M16.4 17.3l.7 3"/></svg>'};
+const hseg=()=>`<div class="seg" style="margin-top:16px">${[['house','Хата'],['shower','Душ']].map(([k,l])=>`<button data-a="hsub" data-v="${k}" aria-pressed="${(S.hsub||'house')===k}"><span class="sgi">${HSI[k]}${l}</span></button>`).join('')}</div>`;
 function vHouseTab(){return hseg()+(S.hsub==='shower'?vShower():vHouse())}
 function applyTheme(){const t=S?.theme||'system';document.documentElement.style.colorScheme=t==='system'?'':t}
 function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" class="tgl" data-pref="${k}" ${P[k]?'checked':''}></label>`;
@@ -334,7 +348,8 @@ const freeAv=()=>AV.find(a=>!S.users.some(u=>u.ava===a)&&!S.avatars?.[a]);
 
 function votes(n,h,base){const t=pool(n,base).map(o=>[o,S.users.filter(u=>(u.s[n]||[]).includes(o)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);if(!t.length)return '';const mx=t[0][1];
  return `<details class="card votes" ${n==='din'?'open':''}><summary><h3>${h}</h3></summary>${t.map(([o,c])=>`<div class="vr"><span>${esc(dish(o))}</span><b>${c}</b><i style="width:${Math.round(c/mx*100)}%"></i></div>`).join('')}</details>`}
-const gseg=()=>`<div class="seg" style="margin-top:16px">${[['people','Люди'],['food','Їжа']].map(([k,l])=>`<button data-a="gsub" data-v="${k}" aria-pressed="${S.gsub===k}">${l}</button>`).join('')}</div>`;
+const GSI={people:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>',food:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-2.5 1.5-3.5 4.5-3.5 7.5V14H18"/></svg>'};
+const gseg=()=>`<div class="seg" style="margin-top:16px">${[['people','Люди'],['food','Їжа']].map(([k,l])=>`<button data-a="gsub" data-v="${k}" aria-pressed="${S.gsub===k}"><span class="sgi">${GSI[k]}${l}</span></button>`).join('')}</div>`;
 function vFood(){const me_=U(me()),T=S.today+1,tm_=D(T),td=D(S.today),ad=isA();
  let top='';
  if(!sees('poll'))top=`<div class="poll"><h3>🗳 Голосування — згодом</h3><p class="pv" style="margin:6px 0 0;font-size:13px">Будемо разом обирати, що буде на вечерю. Тож відміть, що любиш 👇</p></div>`;
@@ -372,7 +387,7 @@ function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='sh
  if(al&&!rd&&buzzed!==al.id+me()){buzzed=al.id+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
  markSeen();
  {const nf=FEAT.filter(([f])=>unseen(f)).map(x=>x[0]).join();if(nf&&!isA()&&buzzedF!==nf+me()){buzzedF=nf+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
- $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${FEAT.some(f=>f[4]===k&&unseen(f[0]))?'<i class="tdot"></i>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${IC[k]}</svg>${l}</button>`).join('');
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${FEAT.some(f=>f[4]===k&&unseen(f[0]))?'<i class="tdot"></i>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${k==='set'&&S.users.some(u=>u.id===me()&&u.ava)?`<text x="12" y="19" text-anchor="middle" font-size="20" stroke="none" fill="currentColor">${esc(U(me()).ava)}</text>`:IC[k]}</svg>${l}</button>`).join('');
  if(S.page?.t==='day'&&(!ED||!isA()))S.page=null;
  {const pg=S.page?.t==='res'?'resort':S.page?.t==='day'?'day':S.tab==='house'&&S.hsub==='shower'?'shower':S.tab==='group'&&S.gsub==='food'?'food':S.tab;
  $('view').innerHTML=`<div class="pg p-${pg}">${S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)()}</div>`}save();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}
@@ -695,6 +710,14 @@ let lpT=null,lpOn=false,lpX=0,lpY=0;
 document.addEventListener('pointerdown',e=>{lpOn=false;const t=e.target.closest('.slot[data-k]');if(!t||!isA())return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{lpOn=true;try{navigator.vibrate?.(15)}catch(_){}assignSheet(t.dataset.k)},500)});
 document.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10){clearTimeout(lpT);lpT=null}});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(lpT);lpT=null}));
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.grip');if(!h||e.button||DG)return;e.preventDefault();document.activeElement?.blur?.();
+ const row=h.closest('.erow'),l=row.parentElement,rows=[...l.children],i=+h.dataset.grip;if(rows.length<2)return;h.setPointerCapture?.(e.pointerId);
+ DG={g:l.dataset.g,i,j:i,rows,tops:rows.map(r=>r.offsetTop),y:e.clientY,y0:e.clientY,s0:$('view').scrollTop,id:e.pointerId};row.classList.add('drag');l.classList.add('dragging');try{if(S.prefs?.vib!==false)navigator.vibrate?.(15)}catch(_){}requestAnimationFrame(dgTick)});
+document.addEventListener('pointermove',e=>{if(DG&&e.pointerId===DG.id){DG.y=e.clientY;dgMove()}});
+document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)dgEnd(true)});
+document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id)dgEnd(false)});
+document.addEventListener('keydown',e=>{const h=e.target.closest?.('.grip');if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const g=h.closest('.elist').dataset.g,i=+h.dataset.grip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=ED[g].length)return;edMove(g,i,j);document.querySelector(`#view [data-g="${g}"] [data-grip="${j}"]`)?.focus()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(isA()&&e.target.closest('.slot[data-k]'))e.preventDefault()});
 document.addEventListener('click',e=>{if(lpOn){lpOn=false;e.preventDefault();return}if(e.target.closest('[contenteditable=true]'))return;const t=e.target.closest('[data-a]');if(t){A[t.dataset.a]?.(t.dataset.v,t);return}if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('focusin',e=>{const el=e.target;if(el.dataset?.ph){el.textContent='';el.classList.remove('ph');delete el.dataset.ph}});
