@@ -260,6 +260,11 @@ const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${x.img?`
 
 const eur=n=>n.toFixed(2).replace('.',',').replace(',00','')+'<i>€</i>';
 const rentT=(h,c,l)=>`<div class="wt rt"><div class="wh"><b>${h}</b><span>${c}</span><span>Боти</span><span>Шолом</span><span>Разом</span></div>${l.map(([n,...x])=>`<div class="wr"><b>${n}</b>${x.map(v=>`<span>${eur(v)}</span>`).join('')}<span class="tot">${eur(x.reduce((a,v)=>a+v,0))}</span></div>`).join('')}</div>`;
+const INSUR=[
+ {n:'Медична за кордоном',p:'Auslandskrankenversicherung: лікарі, лікарня, повернення додому',u:'https://www.allianz.de/reise-und-freizeit/auslandskrankenversicherung/eu-laender/'},
+ {n:'Порятунок на схилі',p:'DSV Basic, 35 €/рік: рятувальники до 10 000 €, ще й прокатні лижі та борд',u:'https://www.ski-online.de/skiversicherung/dsv-basic.html'},
+ {n:'Якщо збити когось',p:'Privathaftpflicht: глянь, чи маєш. Нема — до 3 млн € покриває DSV Basic',u:'https://www.verbraucherzentrale-niedersachsen.de/themen/versicherungen/reise-kfz-versicherung/gut-versichert-den-skiurlaub'},
+ {n:'Хто живе в Україні',p:'Туристичний поліс з опцією «Спорт» і порятунком',u:'https://greentravel.ua/ua/strahovka-dlja-snoubordingu/'}];
 const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
 function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
@@ -267,6 +272,7 @@ function vResList(){const I=S.info;return `<section class="sec" style="margin-to
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
  <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
  <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого</p>${rentHTML()}</section>
+ <section class="sec"><h2>Страховка</h2><p>Раджу кожному мати всі три</p><ul class="links">${INSUR.map(lnk).join('')}</ul></section>
  <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
 
 function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x=>x.res===r.id),ad=isA();
