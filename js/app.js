@@ -270,8 +270,8 @@ const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`
 // Скіпаси: ціни зими 2026/27 для дорослих з офіційних сайтів (перевірено 30.12.2026).
 const PASS=[
  {e:'🎫',n:'Chamonix Le Pass',b:'1 день 49–76,50\u00a0€<br>6 днів 265–373\u00a0€',p:'Balme, Brévent — Flégère, Grands Montets',u:'https://domaineschamonix.montblancnaturalresort.com/en/ticketing/chamonix-lepass'},
- {e:'🏔️',n:'Grand Massif',b:'1 день 63\u00a0€',p:'Купується окремо',u:'https://www.grand-massif.com/en/ski-offers/package-rates/'},
- {e:'🚠',n:'Mont-Blanc Unlimited',b:'1 день 75–104\u00a0€<br>6 днів 350–499\u00a0€',p:'Те саме + Aiguille du Midi',u:'https://www.montblancnaturalresort.com/en/ticketing/montblanc-unlimited'}];
+ {e:'🚠',n:'Mont-Blanc Unlimited',b:'1 день 75–104\u00a0€<br>6 днів 350–499\u00a0€',p:'Те саме + Aiguille du Midi',u:'https://www.montblancnaturalresort.com/en/ticketing/montblanc-unlimited'},
+ {e:'🏔️',n:'Grand Massif',b:'1 день 63\u00a0€',p:'Купується окремо',u:'https://www.grand-massif.com/en/ski-offers/package-rates/'}];
 function vResList(){return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
