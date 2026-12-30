@@ -194,7 +194,19 @@ function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  `}
 
 let ED=null;
-const erow=(g,i,it)=>`<div class="erow"><input class="in" type="text" inputmode="numeric" maxlength="5" placeholder="19:30" aria-label="Час" data-r="${g}.${i}.t" value="${esc(it.t)}"><input class="in" aria-label="Що відбувається" data-r="${g}.${i}.l" value="${esc(it.l)}" placeholder="Що відбувається"><button class="x" data-a="edDel" data-v="${g}.${i}" aria-label="Видалити">✕</button></div>`;
+// Перетягування: години стоять на місці, рухаються лише самі пункти, тож день завжди за порядком часу
+function edMove(g,i,j){edSync();const a=ED[g],ts=sortT(a.map(x=>({t:x.t}))).map(x=>x.t),b=a.map(({t,...x})=>x);b.splice(j,0,...b.splice(i,1));ED[g]=b.map((x,k)=>({t:ts[k],...x}));render()}
+let DG=null;
+function dgMove(){if(!DG)return;const{rows,i,tops}=DG,v=$('view');let dy=DG.y-DG.y0+v.scrollTop-DG.s0;dy=Math.max(tops[0]-tops[i],Math.min(tops[tops.length-1]-tops[i],dy));
+ const c=tops[i]+dy;let j=0;tops.forEach((t,k)=>{if(Math.abs(t-c)<Math.abs(tops[j]-c))j=k});DG.j=j;
+ rows.forEach((r,k)=>r.style.setProperty('--dy',(k===i?dy:k>i&&k<=j?tops[k-1]-tops[k]:k<i&&k>=j?tops[k+1]-tops[k]:0)+'px'))}
+function dgTick(){if(!DG)return;const v=$('view'),b=v.getBoundingClientRect(),up=b.top+56-DG.y,dn=DG.y-(b.bottom-120);if(up>0||dn>0){v.scrollTop+=up>0?-Math.min(10,up/4):Math.min(10,dn/4);dgMove()}requestAnimationFrame(dgTick)}
+function dgEnd(ok){if(!DG)return;const{g,i,j,rows}=DG;DG=null;rows.forEach(r=>{r.classList.remove('drag');r.style.removeProperty('--dy')});rows[0]?.parentElement.classList.remove('dragging');
+ if(ok&&j!==i){edMove(g,i,j);pop(document.querySelector(`#view [data-g="${g}"]`)?.children[j])}}
+
+const GRIP='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5.5" r="1.8"/><circle cx="15" cy="5.5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="18.5" r="1.8"/><circle cx="15" cy="18.5" r="1.8"/></svg>';
+const elist=g=>`<div class="elist" data-g="${g}">${ED[g].map((it,i)=>erow(g,i,it)).join('')}</div>`;
+const erow=(g,i,it)=>`<div class="erow"><input class="in" type="text" inputmode="numeric" maxlength="5" placeholder="19:30" aria-label="Час" data-r="${g}.${i}.t" value="${esc(it.t)}"><button class="grip" data-grip="${i}" aria-label="Перетягнути: ${esc(it.l||'пункт')}">${GRIP}</button><input class="in" aria-label="Що відбувається" data-r="${g}.${i}.l" value="${esc(it.l)}" placeholder="Що відбувається"><button class="x" data-a="edDel" data-v="${g}.${i}" aria-label="Видалити">✕</button></div>`;
 function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items.some(it=>it.l===p[1]||(p[2]&&it.k===p[2])));
  return `<div class="back"><button data-a="edCancel">${BACKI}Скасувати</button></div>
  <section class="sec" style="margin-top:4px"><h2>${wd(x.d)}, ${x.d} лютого</h2><p>Сторінка дня: усе, що побачать учасники</p></section>
@@ -202,7 +214,7 @@ function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items
  <label class="f"><span>Курорт</span><select class="in" data-r="res"><option value="">Без курорту</option>${S.res.map(r=>`<option value="${r.id}" ${r.id===x.res?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
  <label class="f"><span>Назва дня</span><input class="in" data-r="title" value="${esc(x.title)}" placeholder="Порожньо — назва курорту"></label>
  <label class="f"><span>Примітка для всіх</span><input class="in" data-r="note" value="${esc(x.note)}" placeholder="Необов’язково"></label>
- <h3 style="font-size:17px;margin-top:24px">Розклад</h3>${x.items.map((it,i)=>erow('items',i,it)).join('')}
+ <h3 style="font-size:17px;margin-top:24px">Розклад</h3>${x.items.length>1?'<p class="note">Перетягуй за крапки: пункти міняються місцями, час лишається</p>':''}${elist('items')}
  ${miss.length?`<div class="quick">${miss.map(([p,i])=>`<button data-a="edPre" data-v="${i}">+ ${esc(p[1])}</button>`).join('')}</div>`:''}
  <div class="btns"><button class="btn ghost" data-a="edAdd" data-v="items">+ Свій пункт</button></div>
  <h3 style="font-size:17px;margin-top:24px">Вечеря</h3>
@@ -210,7 +222,7 @@ function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items
  <input class="in" style="margin-top:8px" data-r="dinX" placeholder="Або своя страва" maxlength="40">
  <div class="btns"><button class="btn ghost" data-a="edPoll">🗳 ${x.poll?'Варіанти голосування: '+x.poll.opts.map(emo).join(' '):'Налаштувати голосування'}</button></div>
  <p class="note">${x.poll?'Зараз іде голосування. Вибери «Вечеря в місті» чи страву — і воно вимкнеться.':'«Голосування групи» — люди самі виберуть страву з трьох найпопулярніших.'}</p><p class="note">Голоси групи за вечері — на вкладці Група → Їжа.</p>
- <h3 style="font-size:17px;margin-top:24px">Вечір</h3>${x.eve.map((it,i)=>erow('eve',i,it)).join('')||'<p class="note">Планів ще нема</p>'}
+ <h3 style="font-size:17px;margin-top:24px">Вечір</h3>${x.eve.length?elist('eve'):'<p class="note">Планів ще нема</p>'}
  <div class="btns"><button class="btn ghost" data-a="edAdd" data-v="eve">+ План на вечір</button></div>
  <p class="note">Пункти самі стануть за часом після збереження.</p></div>
  <div class="savebar"><button class="btn wide" data-a="edSave">Зберегти день</button></div>`}
@@ -695,6 +707,14 @@ let lpT=null,lpOn=false,lpX=0,lpY=0;
 document.addEventListener('pointerdown',e=>{lpOn=false;const t=e.target.closest('.slot[data-k]');if(!t||!isA())return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{lpOn=true;try{navigator.vibrate?.(15)}catch(_){}assignSheet(t.dataset.k)},500)});
 document.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10){clearTimeout(lpT);lpT=null}});
 ['pointerup','pointercancel'].forEach(n=>document.addEventListener(n,()=>{clearTimeout(lpT);lpT=null}));
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.grip');if(!h||e.button||DG)return;e.preventDefault();document.activeElement?.blur?.();
+ const row=h.closest('.erow'),l=row.parentElement,rows=[...l.children],i=+h.dataset.grip;if(rows.length<2)return;h.setPointerCapture?.(e.pointerId);
+ DG={g:l.dataset.g,i,j:i,rows,tops:rows.map(r=>r.offsetTop),y:e.clientY,y0:e.clientY,s0:$('view').scrollTop,id:e.pointerId};row.classList.add('drag');l.classList.add('dragging');try{if(S.prefs?.vib!==false)navigator.vibrate?.(15)}catch(_){}requestAnimationFrame(dgTick)});
+document.addEventListener('pointermove',e=>{if(DG&&e.pointerId===DG.id){DG.y=e.clientY;dgMove()}});
+document.addEventListener('pointerup',e=>{if(DG&&e.pointerId===DG.id)dgEnd(true)});
+document.addEventListener('pointercancel',e=>{if(DG&&e.pointerId===DG.id)dgEnd(false)});
+document.addEventListener('keydown',e=>{const h=e.target.closest?.('.grip');if(!h||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;e.preventDefault();const g=h.closest('.elist').dataset.g,i=+h.dataset.grip,j=i+(e.key==='ArrowUp'?-1:1);if(j<0||j>=ED[g].length)return;edMove(g,i,j);document.querySelector(`#view [data-g="${g}"] [data-grip="${j}"]`)?.focus()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.grip'))e.preventDefault()});
 document.addEventListener('contextmenu',e=>{if(isA()&&e.target.closest('.slot[data-k]'))e.preventDefault()});
 document.addEventListener('click',e=>{if(lpOn){lpOn=false;e.preventDefault();return}if(e.target.closest('[contenteditable=true]'))return;const t=e.target.closest('[data-a]');if(t){A[t.dataset.a]?.(t.dataset.v,t);return}if(e.target.id==='scrim')closeSheet()});
 document.addEventListener('focusin',e=>{const el=e.target;if(el.dataset?.ph){el.textContent='';el.classList.remove('ph');delete el.dataset.ph}});

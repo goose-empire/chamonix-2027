@@ -442,6 +442,13 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .f>span{font-weight:700;font-size:13px}
 .in{width:100%;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;min-height:44px;font-size:16px}
 .erow{display:grid;grid-template-columns:104px minmax(0,1fr) 44px;gap:6px;margin-top:8px}
+.elist .erow{grid-template-columns:78px 32px minmax(0,1fr) 40px}
+.grip{border:0;background:none;padding:0;color:var(--mut);display:grid;place-items:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.dragging{-webkit-user-select:none;user-select:none}
+.dragging .erow>:not(:first-child){transform:translateY(var(--dy,0));transition:transform .15s}
+.dragging .drag>:not(:first-child){transition:none;position:relative;z-index:2}
+.drag .grip{cursor:grabbing;color:var(--st)}
+.drag .in:not(:first-child){border-color:var(--st);box-shadow:0 6px 18px rgba(20,36,58,.28)}
 .erow .in{font-size:15px;padding:8px 10px}
 .x{border:0;background:var(--soft);border-radius:10px;color:var(--mut);font-size:16px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
