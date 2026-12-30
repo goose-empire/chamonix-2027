@@ -144,6 +144,8 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .f4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);border-bottom:1px solid var(--line)}
 .f4>div{background:var(--bg);padding:10px 16px}
 .f4 span{display:block;font-size:11px;color:var(--mut)}
+.f4 .stars{font-size:26px;line-height:1;letter-spacing:2px}
+.rl span .stars,.rcard span .stars{font-size:17px;line-height:1;vertical-align:-1px}
 .f4 b{font-size:15px;font-stretch:100%}
 .lnk{border:0;background:var(--soft);color:var(--st);font-weight:700;border-radius:6px;padding:2px 6px;margin:2px 4px 0 0;font-size:13px}
 .rbody{margin:14px 16px 0}
