@@ -267,11 +267,16 @@ const INSUR=[
  {e:'🇺🇦',n:'Живеш в Україні',b:'Туристичний поліс «Спорт»',p:'З порятунком на схилі',u:'https://greentravel.ua/ua/strahovka-dlja-snoubordingu/'}];
 const insHTML=()=>`<ul class="ins">${INSUR.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div><i>${EXTI}</i></a></li>`).join('')}</ul>`;
 const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
-function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
+// Головне про долину. Живе в коді, бо info.tips у базі лишився зі старим текстом.
+const VALLEY=[['🎫','Скіпас один на три курорти','Balme, Brévent — Flégère, Grands Montets. На Grand Massif окремий'],
+ ['🚐','Між курортами переїжджаємо','Канаткою з’єднані лише Brévent і Flégère'],
+ ['🐣','Новачкам','Balme, частково Brévent — Flégère'],
+ ['🔥','Досвідченим','Grands Montets, новачкам туди зарано']];
+function vResList(){return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
- <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
+ <section class="sec"><h2>Про долину</h2><ul class="val">${VALLEY.map(([e,b,t])=>`<li><span>${e}</span><div><b>${b}</b><small>${t}</small></div></li>`).join('')}</ul></section>
  <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого</p>${rentHTML()}</section>
  <section class="sec"><h2>Страховка</h2><p>Хто заплатить, якщо щось станеться</p>${insHTML()}</section>
  <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
