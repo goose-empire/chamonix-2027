@@ -262,10 +262,10 @@ const eur=n=>n.toFixed(2).replace('.',',').replace(',00','')+'<i>€</i>';
 const rentT=(h,c,l)=>`<div class="wt rt"><div class="wh"><b>${h}</b><span>${c}</span><span>Боти</span><span>Шолом</span><span>Разом</span></div>${l.map(([n,...x])=>`<div class="wr"><b>${n}</b>${x.map(v=>`<span>${eur(v)}</span>`).join('')}<span class="tot">${eur(x.reduce((a,v)=>a+v,0))}</span></div>`).join('')}</div>`;
 const INSUR=[
  {e:'🏥',n:'Лікар і лікарня',b:'Auslandskranken\u00adversicherung',p:'І повернення додому',u:'https://www.allianz.de/reise-und-freizeit/auslandskrankenversicherung/eu-laender/'},
- {e:'🚁',n:'Зняти зі схилу',b:'DSV Basic · 35\u00a0€/\u2060рік',p:'Ще й за зламану чи вкрадену дошку',m:'10 000 €',u:'https://www.ski-online.de/skiversicherung/dsv-basic.html'},
+ {e:'🚁',n:'Зняти зі схилу',b:'DSV Basic · 35\u00a0€/\u2060рік',p:'Ще й за зламану чи вкрадену дошку',u:'https://www.ski-online.de/skiversicherung/dsv-basic.html'},
  {e:'💥',n:'Зіткнення на схилі',b:'Privathaftpflicht',p:'Немає? У DSV Basic є до 3\u00a0млн\u00a0€',u:'https://www.verbraucherzentrale-niedersachsen.de/themen/versicherungen/reise-kfz-versicherung/gut-versichert-den-skiurlaub'},
  {e:'🇺🇦',n:'Живеш в Україні',b:'Туристичний поліс «Спорт»',p:'З порятунком на схилі',u:'https://greentravel.ua/ua/strahovka-dlja-snoubordingu/'}];
-const insHTML=()=>`<ul class="ins">${INSUR.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div>${x.m?`<strong><small>до</small>${x.m}</strong>`:`<i>${EXTI}</i>`}</a></li>`).join('')}</ul>`;
+const insHTML=()=>`<ul class="ins">${INSUR.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div><i>${EXTI}</i></a></li>`).join('')}</ul>`;
 const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
 function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
