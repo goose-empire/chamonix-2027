@@ -139,6 +139,8 @@ const SPI='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" a
 const DZI='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="15" width="4" height="5" rx="1"/><rect x="7.3" y="10" width="4" height="10" rx="1"/><rect x="12.6" y="6" width="4" height="14" rx="1"/><rect x="18" y="3" width="4" height="17" rx="1"/></svg>';
 const LIFT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-label="підйомник"><path d="M2 4l20 4M12 6v4"/><rect x="6" y="10" width="12" height="9" rx="2"/><path d="M6 14h12"/></svg>';
 const WARN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></svg>';
+const BACKI='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const FWDI='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 const SEENI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Прочитано"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const FORK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/></svg>';
 const IC={set:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.4 3.8-6.8 8-6.8s7.3 2.4 8 6.8"/>',today:'<path d="M4 7h16v13H4zM4 11h16M9 4v5M15 4v5"/>',shower:'<path d="M4 21V7.5A3.5 3.5 0 0 1 7.5 4h3A3.5 3.5 0 0 1 14 7.5V9"/><path d="M8.5 13.5a5.5 4.5 0 0 1 11 0z"/><path d="M10 17l-.6 1.6M14 17v1.8M18 17l.6 1.6M11.8 20.5v.6M16.2 20.5v.6"/>',res:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8l2 3"/>',house:'<path d="M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>',group:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 5.4"/>'};
@@ -189,7 +191,7 @@ function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
 let ED=null;
 const erow=(g,i,it)=>`<div class="erow"><input class="in" type="text" inputmode="numeric" maxlength="5" placeholder="19:30" aria-label="Час" data-r="${g}.${i}.t" value="${esc(it.t)}"><input class="in" aria-label="Що відбувається" data-r="${g}.${i}.l" value="${esc(it.l)}" placeholder="Що відбувається"><button class="x" data-a="edDel" data-v="${g}.${i}" aria-label="Видалити">✕</button></div>`;
 function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items.some(it=>it.l===p[1]||(p[2]&&it.k===p[2])));
- return `<div class="back"><button data-a="edCancel">← Скасувати</button></div>
+ return `<div class="back"><button data-a="edCancel">${BACKI}Скасувати</button></div>
  <section class="sec" style="margin-top:4px"><h2>${wd(x.d)}, ${x.d} лютого</h2><p>Сторінка дня: усе, що побачать учасники</p></section>
  <div class="pad">
  <label class="f"><span>Курорт</span><select class="in" data-r="res"><option value="">Без курорту</option>${S.res.map(r=>`<option value="${r.id}" ${r.id===x.res?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
@@ -251,7 +253,7 @@ function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x
  const ix=r.runs.map((u,ui)=>[u,ui]),must=ix.filter(([u])=>has(u,'must')),beg=ix.filter(([u])=>has(u,'beg')),avoid=ix.filter(([u])=>has(u,'avoid')),rest=ix.filter(([u])=>!has(u,'must')&&!has(u,'beg'));
  const grp=(h,c,l)=>l.length?`<section class="grp"><h3><i style="background:${c}"></i>${h}</h3><ul class="runs">${l.map(([u,ui])=>runC(u,ui)).join('')}</ul></section>`:'';
  const img0=r.imgs[0]||'assets/img/valley.jpg';
- return `<div class="back"><button data-a="back">← ${S.page.from==='day'?'До дня':'Усі курорти'}</button></div>
+ return `<div class="back"><button data-a="back">${BACKI}${S.page.from==='day'?'До дня':'Усі курорти'}</button></div>
  <div class="rhero" style="background-image:url(${img0})"><h2>${esc(r.name)}</h2></div>
  <div class="f4"><div><span>Висота</span>${E('b',`res.${ri}.alt`,r.alt)}</div><div><span>Рівень</span><b class="stars" ${ad?`data-a="lvl" data-v="${ri}" role="button" tabindex="0" style="cursor:pointer"`:''}>${stars(r.lvl)||'—'}</b></div>
  <div><span>Кількість трас</span>${E('b',`res.${ri}.cnt`,r.cnt)}</div><div><span>Їдемо</span><b>${(sees('sched')?when:[]).map(x=>`<button class="lnk" data-a="toDay" data-v="${x.d}">${wd(x.d)} ${x.d}</button>`).join('')||'—'}</b></div></div>
@@ -291,7 +293,7 @@ function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow
 function vHouse(){const h=S.house,ad=isA(),cap=S.rooms.reduce((a,r)=>a+r.cap,0),placed=S.rooms.flatMap(r=>r.ppl),un=S.users.filter(u=>!placed.includes(u.id));
  return `<section class="sec" style="margin-top:18px"><h2>Хата</h2><p>Servoz · 4 спальні · 2 ванні</p></section>
  <div class="gal" id="gal">${GAL.map(([f,c],i)=>`<figure><button data-a="photo" data-v="${i}"><img src="${f}" alt="${esc(c)}" loading="lazy"></button><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
- <div class="galnav"><span>${GAL.length} фото</span><button data-a="gal" data-v="-1" aria-label="Попереднє фото">←</button><button data-a="gal" data-v="1" aria-label="Наступне фото">→</button></div>
+ <div class="galnav"><span>${GAL.length} фото</span><button data-a="gal" data-v="-1" aria-label="Попереднє фото">${BACKI}</button><button data-a="gal" data-v="1" aria-label="Наступне фото">${FWDI}</button></div>
  <dl class="facts">${[['Адреса','addr'],['Wi-Fi','wifi'],['Заселення','in'],['Виселення','out']].map(([l,k])=>`<div><dt>${l}</dt>${E('dd','house.'+k,h[k])}</div>`).join('')}</dl>
  ${sees('rooms')?lockbar('rooms')+roomsHTML():`<div style="margin-top:24px">${locked('rooms')}</div>`}
  <section class="sec"><h2>Ванні</h2><dl class="facts" style="margin:6px 0 0"><div><dt>${esc(S.baths[0])}</dt><dd>Ванна або душ, туалет</dd></div><div><dt>${esc(S.baths[1])}</dt><dd>Тільки душ, туалет. При спальні з душовою</dd></div><div><dt>Туалет</dt><dd>Ще один окремий</dd></div></dl></section>
@@ -483,7 +485,7 @@ let ob={},OBOPEN=false;
 const OBP={who:1,ride:2,food:3,room:4,done:5};
 const rch=(n,opts,v,idx)=>`<div class="ch">${opts.map((o,i)=>{const val=idx?i:o;return `<label><input type="radio" name="o-${n}" value="${esc(val)}" ${v!==undefined&&v!==''&&String(v)===String(val)?'checked':''}><span>${esc(o)}</span></label>`}).join('')}</div>`;
 const oget=n=>document.querySelector(`#ob input[name="o-${n}"]:checked`)?.value;
-function obTop(){const i=OBP[ob.step]||0,tot=on('rooms')?4:3;if(!i)return '';return `<div class="obtop">${i<5&&(DEMO||i>1)?'<button class="obback" data-a="obBack" aria-label="Назад">←</button>':'<span></span>'}<div class="steps">${Array.from({length:tot},(_,k)=>`<i class="${k+1<=i?'on':''}"></i>`).join('')}</div><span class="obn">${i<5?i+' з '+tot:''}</span></div>`}
+function obTop(){const i=OBP[ob.step]||0,tot=on('rooms')?4:3;if(!i)return '';return `<div class="obtop">${i<5&&(DEMO||i>1)?`<button class="obback" data-a="obBack" aria-label="Назад">${BACKI}</button>`:'<span></span>'}<div class="steps">${Array.from({length:tot},(_,k)=>`<i class="${k+1<=i?'on':''}"></i>`).join('')}</div><span class="obn">${i<5?i+' з '+tot:''}</span></div>`}
 const obErr=t=>`<p class="oberr" id="oberr">${t||''}</p>`;
 function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.className='ob';o.id='ob';$('app').append(o)}OBOPEN=true;
  const st=ob.step,nx=(l,v)=>`<div class="obfoot"><p class="oberr" id="oberr"></p><button class="btn wide" data-a="obNext" data-v="${v}">${l}</button></div>`;let h='';
@@ -493,10 +495,10 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn g" data-a="obGo" data-v="google"><b style="color:#4285f4">G</b> Увійти через Google</button><button class="btn ghost" data-a="obGo" data-v="mail">Увійти через імейл</button></div>
   ${DEMO?'<p class="note" style="text-align:center;margin-top:16px">Демо-режим: нічого нікуди не надсилається</p>':''}`}
  if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo.png" alt="Покатоси від Вадоса" width="76" height="76"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Ти увійшов як ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і відкрий його.</p><div class="btns"><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
- if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">←</button></div><h2>Перевір пошту 📬</h2><p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`;
- if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">←</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
+ if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2><p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`;
+ if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">${BACKI}</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
   <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}`;
- if(st==='code')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">←</button></div><h2>Введи код</h2><p class="note">Ми надіслали 4 цифри на ${esc(ob.email)}. У тесті підійде будь-який код.</p>
+ if(st==='code')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Введи код</h2><p class="note">Ми надіслали 4 цифри на ${esc(ob.email)}. У тесті підійде будь-який код.</p>
   <input class="in code" id="o-code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••">${nx('Увійти','code')}`;
  if(st==='who'){const cur=ob.ava||freeAv();h=`${obTop()}<h2>Як тебе звати в групі?</h2>
   <label class="f"><span>Ім’я або нік</span><input class="in" id="o-name" maxlength="20" placeholder="Наприклад, Оля" value="${esc(ob.name||'')}"></label>
