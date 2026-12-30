@@ -170,7 +170,7 @@ function vToday(){if(!sees('sched'))return vPre();return newCard()+lockbar('sche
 function vPre(){const soon=FEAT.filter(([f])=>!on(f));
  return (Date.now()<START?cdHTML():'')+newCard()+`<section class="sec"><h2>Що вже можна</h2></section><div class="todo">${sees('checkin')?ciTodo():''}
  <button data-a="editMe"><span>✍️</span><span><b>Перевір свою анкету</b><small>Рівень, прокат, інструктор</small></span><i>→</i></button>
- <button data-a="goFood"><span>😋</span><span><b>Відміть, що любиш їсти</b><small>З топу оберемо вечері</small></span><i>→</i></button>
+ <button data-a="goTaste"><span>😋</span><span><b>Відміть, що любиш їсти</b><small>З топу оберемо вечері</small></span><i>→</i></button>
  <button data-a="tab" data-v="res"><span>🏔️</span><span><b>Подивись курорти й траси</b><small>Must have і що оминати новачкам</small></span><i>→</i></button>
  <button data-a="hsub0" data-v="house"><span>🏡</span><span><b>Глянь на нашу хату</b><small>Фото, адреса, прання</small></span><i>→</i></button></div>
  ${soon.length?`<div class="soonc"><span>🔒</span><p>Більше деталей і функцій відкриється ближче до подорожі. Ми повідомимо!</p></div>`:''}
@@ -279,7 +279,7 @@ function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow
  return `<section class="sec" style="margin-top:18px"><div class="meh"><span class="mava">${u.ava}</span><div><h2>${esc(u.name)}</h2><p class="note" style="margin:2px 0 0">${isA()?'Адмін поїздки':esc(LV[u.s.lvl]||'Учасник')+(u.s.gear?' · '+esc(u.s.gear):'')}</p></div></div>
  <div class="setl"><button data-a="editMe"><span>✍️</span><span><b>Профіль і анкета</b><small>Ім’я, тваринка, рівень, прокат</small></span><i>→</i></button>
  ${sees('checkin')?`<button data-a="ciMe"><span>🛂</span><span><b>Дані для чекіну</b><small>${ciDone(u)?'Заповнено ✓':'Ще не заповнено'}</small></span><i>→</i></button>`:''}
- <button data-a="goFood"><span>😋</span><span><b>Мої смаки</b><small>Сніданки й вечері</small></span><i>→</i></button>
+ <button data-a="goTaste"><span>😋</span><span><b>Мої смаки</b><small>Сніданки й вечері</small></span><i>→</i></button>
  ${isA()?'<button data-a="admin"><span>🛠️</span><span><b>Адмінка</b><small>Алерт, що бачать учасники, посилання</small></span><i>→</i></button>':''}</div></section>
  <section class="sec"><h2>Тема</h2><div class="seg" style="margin:10px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))">${[['system','Як у системі'],['light','Світла'],['dark','Темна']].map(([k,l])=>`<button data-a="theme" data-v="${k}" aria-pressed="${(S.theme||'system')===k}">${l}</button>`).join('')}</div></section>
  <section class="sec"><h2>Сповіщення</h2><div class="feats">${sw('vib','Вібрація на алерти','Коротко, коли Вадос пише щось важливе')}${sw('shRem','Нагадати про мій душ','За 10 хв до слоту')}${sw('pollRem','Нагадати проголосувати','Якщо до 17:00 ще не обрав вечерю')}</div></section>
@@ -337,7 +337,7 @@ function vFood(){const me_=U(me()),T=S.today+1,tm_=D(T),td=D(S.today),ad=isA();
  return gseg()+lockbar('poll')+top+`
  ${sees('sched')&&td&&td.din!=null?`<p class="note" style="margin:10px 16px 0">Сьогодні: ${esc(dinL(td))}</p>`:''}
  ${sees('sched')?`<section class="sec"><h2>Меню тижня</h2><div class="menu">${S.days.filter(x=>x.din!=null).map(x=>`<button class="mrow ${x.d===S.today?'tod':''}" data-a="toDay" data-v="${x.d}"><span>${wd(x.d)} ${x.d}</span><b>${esc(dinL(x))}</b></button>`).join('')}</div></section>`:''}
- <section class="sec"><h2>Мої смаки</h2><p>Тапай, що любиш — від цього залежить меню й закупки. Інші бачать тільки підсумок.</p>
+ <section class="sec" id="taste"><h2>Мої смаки</h2><p>Тапай, що любиш — від цього залежить меню й закупки. Інші бачать тільки підсумок.</p>
  ${multi('brk','Сніданки',BRK,me_.s.brk,1)}${multi('din','Вечері',DIN,me_.s.din,1)}</section>
  ${ad?`<section class="sec"><h2>Для закупок</h2><p>Бачиш тільки ти як адмін</p><dl class="facts" style="margin:8px 0 0"><div><dt>Харчування</dt><dd>${esc(Object.entries(S.users.reduce((a,u)=>{if(u.s.food)a[u.s.food]=(a[u.s.food]||0)+1;return a},{})).map(([k,v])=>k+' '+v).join(' · ')||'—')}</dd></div><div><dt>Алергії</dt><dd>${esc(S.users.filter(u=>u.s.allergy).map(u=>u.name+': '+u.s.allergy.toLowerCase()).join(', ')||'немає')}</dd></div></dl></section>${votes('din','Вечері',DIN)}${votes('brk','Сніданки',BRK)}`:''}`}
 function vGroup(){if(S.gsub==='food')return vFood();const us=S.users,c=f=>us.filter(f).length;
@@ -536,6 +536,7 @@ function obSurvey(){const u=U(ob.uid||me());Object.assign(u.s,{lvl:ob.s.lvl,gear
 const A={
  addOpt:(n,t)=>{const f=t?.closest?.('.f')||document,i=f.querySelector('#add-'+n),v=i.value.trim();if(!v)return;const box=f.querySelector('#ch-'+n),ex=[...box.querySelectorAll('input')].find(x=>x.value.toLowerCase()===v.toLowerCase());if(ex)ex.checked=true;else box.insertAdjacentHTML('beforeend',mchip(n,v,true));i.value='';i.focus();liveSave(box);pop(box.lastElementChild?.querySelector('span'))},
  gsub:v=>{S.gsub=v;render();top0()},
+ goTaste:()=>{A.goFood();requestAnimationFrame(()=>{const v=$('view'),t=$('taste');if(t)v.scrollTo({top:v.scrollTop+t.getBoundingClientRect().top-v.getBoundingClientRect().top-16,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})},
  goFood:()=>{S.tab='group';S.gsub='food';S.page=null;render();top0()},
  vote:v=>{const d=D(S.today+1);if(!d?.poll)return;d.poll.votes[me()]=v;render()},
  pollStart:()=>pollSheet(S.today+1,0),
