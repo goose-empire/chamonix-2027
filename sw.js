@@ -1,10 +1,10 @@
 // Офлайн-кеш апки. Дані з Firebase кешує сам Firestore, тут лише файли сайту.
 // Після оновлення файлів на хостингу зміни VERSION, щоб телефони підтягнули нове.
-const VERSION = 'chamonix-2027-v11';
+const VERSION = 'chamonix-2027-v12';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/config.js', 'js/backend-firebase.js', 'js/backend-demo.js',
-  'assets/img/logo.png', 'assets/img/cover.jpg', 'assets/img/cover-wide.jpg', 'assets/img/valley.jpg',
+  'assets/img/logo.png', 'assets/img/logo-full.png', 'assets/img/cover.jpg', 'assets/img/cover-wide.jpg', 'assets/img/valley.jpg',
   'assets/fonts/martian-mono-cyrillic-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-ext-standard-normal.woff2'

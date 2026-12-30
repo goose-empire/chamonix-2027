@@ -265,15 +265,20 @@ const INSUR=[
  {e:'🚁',n:'Зняти зі схилу',b:'DSV Basic · 35\u00a0€/\u2060рік',p:'Рятувальники до 10\u00a0000\u00a0€ + вкрадена чи поламана дошка',u:'https://www.ski-online.de/skiversicherung/dsv-basic.html'},
  {e:'💥',n:'Збили когось на трасі?',b:'Privathaftpflicht',p:'Немає? У DSV Basic є до 3\u00a0млн\u00a0€',u:'https://www.verbraucherzentrale-niedersachsen.de/themen/versicherungen/reise-kfz-versicherung/gut-versichert-den-skiurlaub'},
  {e:'🇺🇦',n:'Живеш в Україні',b:'Туристичний поліс «Спорт»',p:'З порятунком на схилі',u:'https://greentravel.ua/ua/strahovka-dlja-snoubordingu/'}];
-const insHTML=()=>`<ul class="ins">${INSUR.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div><i>${EXTI}</i></a></li>`).join('')}</ul>`;
+const cards=l=>`<ul class="ins">${l.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div><i>${EXTI}</i></a></li>`).join('')}</ul>`;
 const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
-function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
+// Le Pass плаває (день 49–76,50 €, 5 днів 235–346 €), ≈ 70 € це верхня межа 5 днів на день.
+// Скіпаси: ціни зими 2026/27 для дорослих з офіційних сайтів (перевірено 30.12.2026).
+const PASS=[
+ {e:'🎫',n:'Chamonix Le Pass',b:'70\u00a0€ / день',p:'На всі три курорти Шамоні: 98\u00a0км трас, 44\u00a0підйомники',u:'https://domaineschamonix.montblancnaturalresort.com/en/ticketing/chamonix-lepass'},
+ {e:'🏔️',n:'Grand Massif',b:'63\u00a0€ / день',p:'У десятці найбільших у Франції: 265\u00a0км трас, 60\u00a0підйомників',u:'https://www.grand-massif.com/en/ski-offers/package-rates/'}];
+function vResList(){return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
- <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
+ <section class="sec"><h2>Скіпас</h2><p>Ціни зими 2026/27</p>${cards(PASS)}</section>
  <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого</p>${rentHTML()}</section>
- <section class="sec"><h2>Страховка</h2><p>Хто заплатить, якщо щось станеться</p>${insHTML()}</section>
+ <section class="sec"><h2>Страховка</h2><p>Хто заплатить, якщо щось станеться</p>${cards(INSUR)}</section>
  <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
 
 function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x=>x.res===r.id),ad=isA();
@@ -523,12 +528,12 @@ function obTop(){const i=OBP[ob.step]||0,tot=on('rooms')?4:3;if(!i)return '';ret
 const obErr=t=>`<p class="oberr" id="oberr">${t||''}</p>`;
 function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.className='ob';o.id='ob';$('app').append(o)}OBOPEN=true;
  const st=ob.step,nx=(l,v)=>`<div class="obfoot"><p class="oberr" id="oberr"></p><button class="btn wide" data-a="obNext" data-v="${v}">${l}</button></div>`;let h='';
- if(st==='hi'){const[d]=cdParts();h=`<div class="hero"><img src="assets/img/logo.png" alt="Покатоси від Вадоса" width="76" height="76"><div><h1>Шамоні 2027</h1><p>20–27 лютого · через ${d} ${pl(d,'день','дні','днів')}</p></div></div>
+ if(st==='hi'){const[d]=cdParts();h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого · через ${d} ${pl(d,'день','дні','днів')}</p></div></div>
   <p class="inv"><span>🪿</span>Вадос кличе тебе на покатухи!</p>
   <ul class="obl"><li><b>🏔️</b>Вся інфа про траси й хату</li><li><b>🚿</b>Забукай собі слот на душ</li><li><b>🗳</b>Проголосуй за вечерю</li></ul>
   <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn g" data-a="obGo" data-v="google"><b style="color:#4285f4">G</b> Увійти через Google</button><button class="btn ghost" data-a="obGo" data-v="mail">Увійти через імейл</button></div>
   ${DEMO?'<p class="note" style="text-align:center;margin-top:16px">Демо-режим: нічого нікуди не надсилається</p>':''}`}
- if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo.png" alt="Покатоси від Вадоса" width="76" height="76"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Твій вхід: ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і відкрий його.</p><div class="btns"><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
+ if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Твій вхід: ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і відкрий його.</p><div class="btns"><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
  if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2><p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`;
  if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">${BACKI}</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
   <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}`;
