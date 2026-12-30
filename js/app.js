@@ -229,13 +229,14 @@ function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items
 function edSync(){document.querySelectorAll('#view [data-r]').forEach(el=>{const p=el.dataset.r.split('.');if(p.length===1)ED[p[0]]=el.value;else{const v=p[2]==='t'?normT(el.value):el.value;ED[p[0]][+p[1]][p[2]]=v}})}
 
 function vShower(){if(!sees('shower'))return locked('shower');return lockbar('shower')+vShowerFull()}
+const SESI={m:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>',e:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>'};
 function vShowerFull(){const d=S.shDay,ss=ses(d);if(!ss.includes(S.shSes))S.shSes=ss[0];const s=S.shSes,c=SL[s];let free=0;
  const rows=Array.from({length:c.n},(_,i)=>`<div class="gr"><time>${tm(c.s+SLEN()*i)}</time>${[0,1].map(b=>{const k=`${d}-${s}-${b}-${i}`,u=S.book[k];
   if(!u){free++;return `<button class="slot" data-k="${k}" data-a="book" data-v="${k}">Вільно</button>`}
   if(u===me())return `<button class="slot mine" data-k="${k}" data-a="unbook" data-v="${k}"><b>Ти</b><span>скасувати</span></button>`;
   const p=U(u);return `<button class="slot busy" data-k="${k}" ${isA()?`data-a="free" data-v="${k}"`:'disabled'}><span class="av">${p.ava}</span><span class="nm">${esc(p.name)}</span></button>`}).join('')}</div>`).join('');
  const mine=k=>{const x=Object.keys(S.book).find(q=>q.startsWith(d+'-'+k+'-')&&S.book[q]===me());return x?tm(SL[k].s+SLEN()*x.split('-')[3]):''};
- return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}>${SL[k].t}<small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'ще не записаний'):'—'}</small></button>`}).join('')}</div>
+ return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}><span class="sgi">${SESI[k]}${SL[k].t}</span><small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'ще не записаний'):'—'}</small></button>`}).join('')}</div>
  
  <div class="grid"><div class="gh"><span></span>${E('span','baths.0',S.baths[0])}${E('span','baths.1',S.baths[1])}</div>${rows}</div>
  <div class="legend"><span><i style="background:var(--st)"></i>Твій</span><span><i style="background:var(--soft)"></i>Зайнято</span><span><i style="border:1.5px dashed var(--line)"></i>Вільно</span></div>

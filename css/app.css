@@ -322,6 +322,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .wrules{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
 .wrules li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:8px;align-items:start;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px}
 .wrules b{font-size:17px;line-height:1.2}
+.sgi{display:inline-flex;align-items:center;gap:7px;vertical-align:top}
 .seg small{display:block;font-size:11px;font-weight:600;margin-top:2px;opacity:.85}
 .seg button:not([aria-pressed=true]) small.ok{color:var(--ok);opacity:1}
 .strip .mk{position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--ok);color:#fff;font-size:10px;font-style:normal;font-weight:800;display:grid;place-items:center;border:2px solid var(--bg)}
