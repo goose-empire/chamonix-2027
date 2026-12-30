@@ -804,4 +804,11 @@ function seedModel(){const keep=S;S=seed();S.users.forEach(u=>{if(DOCS[u.id]&&!u
    onError:e=>toast('Помилка: '+(e?.code||e?.message||e))});
  }catch(e){console.error(e);$('view').innerHTML='<div class="lock"><span class="li">⚠️</span><h3>Не вдалось запуститись</h3><p>Перевір інтернет і онови сторінку.</p></div>'}
 })();
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+// Нова версія ставиться сама: перевірка при кожному поверненні в апку, перезапуск лише коли людина нічого не заповнює.
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+ const SW=navigator.serviceWorker;let had=!!SW.controller,fresh=false;
+ const busy=()=>$('scrim')||$('ob')||document.activeElement?.matches('input,textarea,select,[contenteditable=true]');
+ const swap=()=>{if(fresh&&!busy()){fresh=false;location.reload()}};
+ SW.addEventListener('controllerchange',()=>{if(had){fresh=true;swap()}had=true});
+ SW.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{swap();if(!document.hidden)r.update().catch(()=>{})})).catch(()=>{});
+}
