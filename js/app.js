@@ -270,13 +270,12 @@ const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`
 // Скіпаси: ціни зими 2026/27 для дорослих з офіційних сайтів (перевірено 30.12.2026).
 const PASS=[
  {e:'🎫',n:'Chamonix Le Pass',b:'49–76,50\u00a0€ / день<br>265–373\u00a0€ / 6 днів',p:'Balme, Brévent — Flégère, Grands Montets',u:'https://domaineschamonix.montblancnaturalresort.com/en/ticketing/chamonix-lepass'},
- {e:'🚠',n:'Mont-Blanc Unlimited',b:'75–104\u00a0€ / день<br>350–499\u00a0€ / 6 днів',p:'Те саме + Aiguille du Midi',u:'https://www.montblancnaturalresort.com/en/ticketing/montblanc-unlimited'},
  {e:'🏔️',n:'Grand Massif',b:'63\u00a0€ / день',p:'265\u00a0км трас, 60\u00a0підйомників',u:'https://www.grand-massif.com/en/ski-offers/package-rates/'}];
 function vResList(){return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
- <section class="sec"><h2>Скіпас</h2><p>Ціни зими 2026/27, 15–64 роки</p>${cards(PASS)}</section>
+ <section class="sec"><h2>Скіпас</h2><p>Ціни зими 2026/27</p>${cards(PASS)}</section>
  <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого</p>${rentHTML()}</section>
  <section class="sec"><h2>Страховка</h2><p>Хто заплатить, якщо щось станеться</p>${cards(INSUR)}</section>
  <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
