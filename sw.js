@@ -1,0 +1,41 @@
+// Офлайн-кеш апки. Дані з Firebase кешує сам Firestore, тут лише файли сайту.
+// Після оновлення файлів на хостингу зміни VERSION, щоб телефони підтягнули нове.
+const VERSION = 'chamonix-2027-v2';
+const SHELL = [
+  './', 'index.html', 'css/app.css', 'manifest.webmanifest',
+  'js/app.js', 'js/config.js', 'js/backend-firebase.js', 'js/backend-demo.js',
+  'assets/img/logo.png', 'assets/img/hero.jpg', 'assets/img/map.jpg',
+  'assets/fonts/martian-mono-cyrillic-standard-normal.woff2',
+  'assets/fonts/martian-mono-latin-standard-normal.woff2',
+  'assets/fonts/martian-mono-latin-ext-standard-normal.woff2'
+];
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
+});
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return; // Firebase, CDN — без кешу тут
+  const isAsset = url.pathname.includes('/assets/');
+  if (isAsset) {
+    // Картинки й шрифти: спершу з кешу.
+    e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      return res;
+    })));
+  } else {
+    // Сторінка, код, стилі: спершу з мережі, без мережі — з кешу.
+    e.respondWith(fetch(req).then(res => {
+      if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
+      return res;
+    }).catch(() => caches.match(req).then(hit => hit || caches.match('index.html'))));
+  }
+});
