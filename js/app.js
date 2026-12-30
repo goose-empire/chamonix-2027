@@ -277,7 +277,7 @@ function vHouseTab(){return hseg()+(S.hsub==='shower'?vShower():vHouse())}
 function applyTheme(){const t=S?.theme||'system';document.documentElement.style.colorScheme=t==='system'?'':t}
 function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" class="tgl" data-pref="${k}" ${P[k]?'checked':''}></label>`;
  return `<section class="sec" style="margin-top:18px"><div class="meh"><span class="mava">${u.ava}</span><div><h2>${esc(u.name)}</h2><p class="note" style="margin:2px 0 0">${isA()?'Адмін поїздки':esc(LV[u.s.lvl]||'Учасник')+(u.s.gear?' · '+esc(u.s.gear):'')}</p></div></div>
- <div class="setl"><button data-a="editMe"><span>✍️</span><span><b>Профіль і анкета</b><small>Ім’я, тваринка, рівень, прокат</small></span><i>→</i></button>
+ <div class="setl"><button data-a="editMe"><span>✍️</span><span><b>Профіль і анкета</b><small>Ім’я, ава, рівень, прокат</small></span><i>→</i></button>
  ${sees('checkin')?`<button data-a="ciMe"><span>🛂</span><span><b>Дані для чекіну</b><small>${ciDone(u)?'Заповнено ✓':'Ще не заповнено'}</small></span><i>→</i></button>`:''}
  <button data-a="goTaste"><span>😋</span><span><b>Мої смаки</b><small>Сніданки й вечері</small></span><i>→</i></button>
  ${isA()?'<button data-a="admin"><span>🛠️</span><span><b>Адмінка</b><small>Алерт, що бачать учасники, посилання</small></span><i>→</i></button>':''}</div></section>
