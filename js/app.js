@@ -348,7 +348,8 @@ const freeAv=()=>AV.find(a=>!S.users.some(u=>u.ava===a)&&!S.avatars?.[a]);
 
 function votes(n,h,base){const t=pool(n,base).map(o=>[o,S.users.filter(u=>(u.s[n]||[]).includes(o)).length]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]);if(!t.length)return '';const mx=t[0][1];
  return `<details class="card votes" ${n==='din'?'open':''}><summary><h3>${h}</h3></summary>${t.map(([o,c])=>`<div class="vr"><span>${esc(dish(o))}</span><b>${c}</b><i style="width:${Math.round(c/mx*100)}%"></i></div>`).join('')}</details>`}
-const gseg=()=>`<div class="seg" style="margin-top:16px">${[['people','Люди'],['food','Їжа']].map(([k,l])=>`<button data-a="gsub" data-v="${k}" aria-pressed="${S.gsub===k}">${l}</button>`).join('')}</div>`;
+const GSI={people:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg>',food:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a3 3 0 0 0 6 0V3M8 3v18M18 21V3c-2.5 1.5-3.5 4.5-3.5 7.5V14H18"/></svg>'};
+const gseg=()=>`<div class="seg" style="margin-top:16px">${[['people','Люди'],['food','Їжа']].map(([k,l])=>`<button data-a="gsub" data-v="${k}" aria-pressed="${S.gsub===k}"><span class="sgi">${GSI[k]}${l}</span></button>`).join('')}</div>`;
 function vFood(){const me_=U(me()),T=S.today+1,tm_=D(T),td=D(S.today),ad=isA();
  let top='';
  if(!sees('poll'))top=`<div class="poll"><h3>🗳 Голосування — згодом</h3><p class="pv" style="margin:6px 0 0;font-size:13px">Будемо разом обирати, що буде на вечерю. Тож відміть, що любиш 👇</p></div>`;
