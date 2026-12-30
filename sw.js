@@ -1,17 +1,17 @@
 // Офлайн-кеш апки. Дані з Firebase кешує сам Firestore, тут лише файли сайту.
 // Після оновлення файлів на хостингу зміни VERSION, щоб телефони підтягнули нове.
-const VERSION = 'chamonix-2027-v8';
+const VERSION = 'chamonix-2027-v9';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/config.js', 'js/backend-firebase.js', 'js/backend-demo.js',
-  'assets/img/logo.png', 'assets/img/hero.jpg', 'assets/img/valley.jpg',
+  'assets/img/logo.png', 'assets/img/cover.jpg', 'assets/img/cover-wide.jpg', 'assets/img/valley.jpg',
   'assets/fonts/martian-mono-cyrillic-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-ext-standard-normal.woff2'
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -34,7 +34,8 @@ self.addEventListener('fetch', e => {
     })));
   } else {
     // Сторінка, код, стилі: спершу з мережі, без мережі — з кешу.
-    e.respondWith(fetch(req).then(res => {
+    // no-cache: GitHub Pages дозволяє браузеру 10 хв тримати старі файли, тож щоразу звіряємось із сервером.
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(res => {
       if (res.ok) { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
       return res;
     }).catch(() => caches.match(req).then(hit => hit || caches.match('index.html'))));
