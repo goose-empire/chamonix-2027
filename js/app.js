@@ -239,7 +239,7 @@ function vShowerFull(){const d=S.shDay,ss=ses(d);if(!ss.includes(S.shSes))S.shSe
   if(u===me())return `<button class="slot mine" data-k="${k}" data-a="unbook" data-v="${k}"><b>Ти</b><span>скасувати</span></button>`;
   const p=U(u);return `<button class="slot busy" data-k="${k}" ${isA()?`data-a="free" data-v="${k}"`:'disabled'}><span class="av">${p.ava}</span><span class="nm">${esc(p.name)}</span></button>`}).join('')}</div>`).join('');
  const mine=k=>{const x=Object.keys(S.book).find(q=>q.startsWith(d+'-'+k+'-')&&S.book[q]===me());return x?tm(SL[k].s+SLEN()*x.split('-')[3]):''};
- return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}><span class="sgi">${SESI[k]}${SL[k].t}</span><small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'вільно'):'—'}</small></button>`}).join('')}</div>
+ return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}><span class="sgi">${SESI[k]}${SL[k].t}</span><small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'ще без броні'):'—'}</small></button>`}).join('')}</div>
  
  <div class="grid"><div class="gh"><span></span>${E('span','baths.0',S.baths[0])}${E('span','baths.1',S.baths[1])}</div>${rows}</div>
  <div class="legend"><span><i style="background:var(--st)"></i>Твій</span><span><i style="background:var(--soft)"></i>Зайнято</span><span><i style="border:1.5px dashed var(--line)"></i>Вільно</span></div>
@@ -263,7 +263,7 @@ const rentT=(h,c,l)=>`<div class="wt rt"><div class="wh"><b>${h}</b><span>${c}</
 const INSUR=[
  {e:'🏥',n:'Лікар і лікарня',b:'Auslandskranken\u00adversicherung',p:'І повернення додому',u:'https://www.allianz.de/reise-und-freizeit/auslandskrankenversicherung/eu-laender/'},
  {e:'🚁',n:'Зняти зі схилу',b:'DSV Basic · 35\u00a0€/\u2060рік',p:'Ще й за зламану чи вкрадену дошку',m:'10 000 €',u:'https://www.ski-online.de/skiversicherung/dsv-basic.html'},
- {e:'💥',n:'Зіткнення на схилі',b:'Privathaftpflicht',p:'Немає? У DSV Basic є до 3 млн €',u:'https://www.verbraucherzentrale-niedersachsen.de/themen/versicherungen/reise-kfz-versicherung/gut-versichert-den-skiurlaub'},
+ {e:'💥',n:'Зіткнення на схилі',b:'Privathaftpflicht',p:'Немає? У DSV Basic є до 3\u00a0млн\u00a0€',u:'https://www.verbraucherzentrale-niedersachsen.de/themen/versicherungen/reise-kfz-versicherung/gut-versichert-den-skiurlaub'},
  {e:'🇺🇦',n:'Живеш в Україні',b:'Туристичний поліс «Спорт»',p:'З порятунком на схилі',u:'https://greentravel.ua/ua/strahovka-dlja-snoubordingu/'}];
 const insHTML=()=>`<ul class="ins">${INSUR.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div>${x.m?`<strong><small>до</small>${x.m}</strong>`:`<i>${EXTI}</i>`}</a></li>`).join('')}</ul>`;
 const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
