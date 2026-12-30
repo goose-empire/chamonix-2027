@@ -181,7 +181,7 @@ function vPre(){const soon=FEAT.filter(([f])=>!on(f));
  <button data-a="goTaste"><span>😋</span><span><b>Відміть, що любиш їсти</b><small>З топу оберемо вечері</small></span><i>${FWDI}</i></button>
  <button data-a="tab" data-v="res"><span>🏔️</span><span><b>Подивись курорти й траси</b><small>Must have і що оминати новачкам</small></span><i>${FWDI}</i></button>
  <button data-a="hsub0" data-v="house"><span>🏡</span><span><b>Глянь на нашу хату</b><small>Фото, адреса, прання</small></span><i>${FWDI}</i></button></div>
- ${soon.length?`<div class="soonc"><span>🔒</span><p>Більше деталей і функцій відкриється ближче до подорожі. Ми повідомимо!</p></div>`:''}
+ ${soon.length?`<div class="soonc"><span>🔒</span><p>Більше деталей і функцій відкриється ближче до подорожі. Я повідомлю!</p></div>`:''}
  ${linksHTML()}`}
 function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  return (Date.now()<START?cdHTML():'')+strip(S.sel,'sel')+`<section class="dayhead"><p class="lbl">${wd(x.d)}, ${x.d} лютого${x.d===S.today?' · сьогодні':''}</p><h2>${esc(dtitle(x))}</h2>${x.note?`<p class="note">${esc(x.note)}</p>`:''}</section>
