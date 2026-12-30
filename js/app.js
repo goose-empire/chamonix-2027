@@ -168,7 +168,7 @@ const sees=f=>on(f)||isA();
 const unseen=f=>on(f)&&S.fresh?.[f]&&!S.fresh[f].seen.includes(me());
 function markSeen(){FEAT.forEach(([f,,,,tab])=>{if(!unseen(f)||S.page)return;if(S.tab===tab&&(f!=='poll'||S.gsub==='food')&&(f!=='shower'||S.hsub==='shower')&&(f!=='rooms'||S.hsub!=='shower'))S.fresh[f].seen.push(me())})}
 const lockbar=f=>isA()&&!on(f)?`<div class="lockbar"><span>🔒 Учасники ще не бачать: ${esc(FD(f)[2].toLowerCase())}</span><button data-a="featOn" data-v="${f}">Відкрити</button></div>`:'';
-const locked=f=>{const[,ic,t,d]=FD(f);return `<div class="lock"><span class="li">${ic}</span><h3>${t} — згодом</h3><p>${d}. Відкриється за кілька днів до поїздки, ми повідомимо.</p></div>`};
+const locked=f=>{const[,ic,t,d]=FD(f);return `<div class="lock"><span class="li">${ic}</span><h3>${t} — згодом</h3><p>${d}. Відкриється за кілька днів до поїздки, я повідомлю.</p></div>`};
 function newCard(){const n=FEAT.filter(([f])=>unseen(f));if(!n.length||isA())return '';return `<div class="newc"><h3>✨ Нове в подорожі</h3>${n.map(([f,ic,t,d,tab])=>`<button data-a="openFeat" data-v="${f}"><span>${ic}</span><span><b>${t}</b><small>${d}</small></span><i>${FWDI}</i></button>`).join('')}</div>`}
 function linksHTML(){const ad=isA(),b=(k,cls,ic,l)=>linkOK(k)?`<a class="btn ${cls}" href="${esc(S[k])}" target="_blank" rel="noopener">${ic}${l}</a>`:ad?`<button class="btn addl" data-a="adminLinks">+ ${l}</button>`:'';
  const tg=b('tg','tg',TGI,'Чат у Telegram'),sp=b('spotify','sp',SPI,'Spotify'),dz=b('deezer','dz',DZI,'Deezer');
