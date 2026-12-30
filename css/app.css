@@ -278,6 +278,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .alert .ai svg{margin:0}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(27,13,5,.55);transform:scale(1)}50%{transform:scale(1.12)}70%{box-shadow:0 0 0 9px rgba(27,13,5,0)}100%{box-shadow:0 0 0 0 rgba(27,13,5,0);transform:scale(1)}}
 .alert em{margin-left:auto;flex:none;font-style:normal;font-size:12px;align-self:center;background:#1b0d05;color:#fff;border-radius:999px;padding:5px 10px}
+.alert em svg{display:block;margin:0}
 .alert:not(.unread) em{background:none;color:#1b0d05;font-size:16px;padding:0 4px}
 .alert:not(.unread){font-weight:600}
 .cd{margin:14px 16px 0;background:var(--navy);color:#fff;border-radius:16px;padding:14px 16px;background-image:linear-gradient(90deg,rgba(20,36,58,.93),rgba(20,36,58,.7)),url(../assets/img/hero.jpg);background-size:cover;background-position:center}
