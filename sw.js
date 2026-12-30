@@ -1,10 +1,10 @@
 // Офлайн-кеш апки. Дані з Firebase кешує сам Firestore, тут лише файли сайту.
 // Після оновлення файлів на хостингу зміни VERSION, щоб телефони підтягнули нове.
-const VERSION = 'chamonix-2027-v6';
+const VERSION = 'chamonix-2027-v7';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/config.js', 'js/backend-firebase.js', 'js/backend-demo.js',
-  'assets/img/logo.png', 'assets/img/hero.jpg', 'assets/img/map.jpg',
+  'assets/img/logo.png', 'assets/img/hero.jpg', 'assets/img/valley.jpg',
   'assets/fonts/martian-mono-cyrillic-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-ext-standard-normal.woff2'
@@ -23,6 +23,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  if (req.headers.has('range')) return; // частини PDF віддає мережа
   if (url.origin !== location.origin) return; // Firebase, CDN — без кешу тут
   const isAsset = url.pathname.includes('/assets/');
   if (isAsset) {

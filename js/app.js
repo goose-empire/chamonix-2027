@@ -6,10 +6,25 @@ let BE = null, AUTH = null, READY = false, SEEN = {}, P = null, MODEL = null;
 
 const K='chamonix-proto-v16';
 const AV=['🪿','🦊','🐧','🐼','🦉','🐨','🐺','🦌','🐰','🐯','🦁','🐸','🦔','🦦','🐙'];
-const EM={'Омлет':'🍳','Яєчня з беконом':'🥓','Сирники':'🧀','Вівсянка':'🥣','Гранола з йогуртом':'🥛','Тости з авокадо':'🥑','Круасан і кава':'🥐','Млинці':'🥞','Бутерброди':'🥪','Фрукти':'🍎','Раклет':'🫕','Паста з песто і капрезе':'🍝','Паста з вершками й грибами':'🍄','Чилі сін карне з рисом':'🌶️','Стир-фрай з тофу і рисом':'🥦','Печена картопля з білими сосисками':'🥔','Вареники з картоплею і грибами':'🥟','Фламкухен':'🍕','Борщ із пампушками':'🍲'};
+const EM={'Інгліш брекфаст':'🥓','Тости з сиром і шинкою':'🥪','Тости з авокадо':'🥑','Тости з хумусом':'🧆','Тости з джемом або Nutella':'🍯','Мюслі з йогуртом':'🥣','Овочі й фрукти':'🍅','Омлет':'🍳','Сирники':'🥞','Млинці':'🥞','Вівсянка':'🥛','Круасан і кава':'🥐','Раклет':'🫕','Паста з песто і капрезе':'🍝','Паста з вершками й грибами':'🍄','Чилі сін карне з рисом':'🌶️','Стир-фрай з тофу і рисом':'🥦','Печена картопля з білими сосисками':'🥔','Вареники з картоплею і грибами':'🥟','Фламкухен':'🍕','Борщ із пампушками':'🍲'};
 const emo=x=>EM[x]||'🍽️';
 const dinL=x=>x.poll?(sees('poll')?'🗳 Голосуємо за страву':'🍽️ Страву оберемо разом'):x.din?emo(x.din)+' '+x.din:'🍷 В місті';const dish=x=>emo(x)+' '+x;
-const BRK=['Омлет','Яєчня з беконом','Сирники','Вівсянка','Гранола з йогуртом','Тости з авокадо','Круасан і кава','Млинці','Бутерброди','Фрукти'];
+// Перші сім — з того, що купували на сніданки минулого разу.
+const BRK=['Інгліш брекфаст','Тости з сиром і шинкою','Тости з авокадо','Тости з хумусом','Тости з джемом або Nutella','Мюслі з йогуртом','Овочі й фрукти','Омлет','Сирники','Млинці','Вівсянка','Круасан і кава'];
+// Старі назви сніданків: хто вже вибрав, той не втрачає вибір.
+const BRKOLD={'Яєчня з беконом':'Інгліш брекфаст','Бутерброди':'Тости з сиром і шинкою','Гранола з йогуртом':'Мюслі з йогуртом','Фрукти':'Овочі й фрукти'};
+const brkNew=a=>[...new Set((a||[]).map(x=>BRKOLD[x]||x))];
+// Мапи курортів у PDF і СПА живуть у коді, а не в базі.
+const PDFB='assets/pdf/';
+const PDFS={bt:'balme.pdf',bf:'brevent-flegere.pdf',gm:'grands-montets.pdf'};
+const pdfOf=r=>r.pdf||(PDFS[r.id]?PDFB+PDFS[r.id]:'');
+const MAPOLD='domaineschamonix.montblancnaturalresort.com/en/access-and-maps/';
+// Прокат: у коді, а не в seed(), бо жива база вже заповнена старими цінами. Рядок: рівень, лижі/борд, черевики, шолом
+const RENT={n:'Ekosport-Rent Bellevue Sport',p:'12 rue de Bellevue, Les Houches · 8:30–19:00',u:'https://www.ekosport-rent.com/en/stores/1343-ekosport-rent-bellevue-sport',
+ ski:[['Новачок',57.95,27.45,20],['Середній',104.8,34.4,20],['Сильний',124.5,41.5,20],['Експерт',148,44,20],['Преміум',176.3,49.02,20]],
+ brd:[['Середній',106.11,34.83,20],['Сильний',127.5,42.5,20]]};
+const PROMO={code:'EKOCADEAU26',end:new Date(2027,0,4)}; // діє для бронювань по 3 січня включно, 4-го плашка зникає
+const SPA=[{n:'Deep Nature · Les Granges d’en Haut',u:'https://www.deepnature.fr/dn_fr/spa-les-granges-d-en-haut',img:'https://www.deepnature.fr/media/contentmanager/content/galerie-photos-2-chamonix-1.jpg'}];
 const DIN=['Раклет','Паста з песто і капрезе','Паста з вершками й грибами','Чилі сін карне з рисом','Стир-фрай з тофу і рисом','Печена картопля з білими сосисками','Вареники з картоплею і грибами','Фламкухен','Борщ із пампушками'];
 const LV=['Перший раз','Зелені й сині','Впевнено червоні','Чорні й офпіст'];
 const WD=['Сб','Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
@@ -22,17 +37,17 @@ const PRE=[['7:30','Підйом'],['8:00','Сніданок'],['9:00','Виїз
 const sv=(lvl,gear,rent,instr,sauna,food,allergy,brk,din)=>({lvl,gear,rent,instr,sauna,food,allergy,brk:brk||[],din:din||[]});
 const ski=(dep='9:00')=>PRE.map(([t,l,k])=>({t:k==='dep'?dep:l==='Починаємо кататись'?tm(mins(dep)+30):t,l,k}));
 function seed(){return{v:16,hsub:'house',theme:'system',prefs:{vib:true,shRem:true,pollRem:false},feat:{sched:false,shower:false,rooms:false,poll:false,checkin:false},shWin:{m:[420,540],e:[1080,1200]},fresh:{},slotLen:15,gsub:'people',role:'admin',tab:'today',page:null,sel:21,today:21,shDay:21,shSes:'m',tg:'https://t.me/',spotify:'https://open.spotify.com/',deezer:'https://www.deezer.com/',
-alert:{id:1,text:'Збір коло бусика о 16:30 біля Le Tour',at:'сьогодні, 12:10',read:['u1','u3','u5']},
+alert:null,
 baths:['Ванна','Душова'],
 users:[{id:'u1',adm:true,email:'vados@gmail.com',name:'Вадос',ava:'🪿',s:sv(3,'Лижі','Своє','Ні','Так','Їм усе','',['Омлет','Круасан і кава'],['Чилі сін карне з рисом','Фламкухен','Борщ із пампушками'])},
-{id:'u2',email:'olya@gmail.com',name:'Оля',ava:'🦊',s:sv(1,'Борд','Потрібен','Подумаю','Так','Вегетаріанське','Горіхи',['Гранола з йогуртом','Фрукти'],['Паста з песто і капрезе','Стир-фрай з тофу і рисом','Вареники з картоплею і грибами'])},
-{id:'u3',name:'Макс',ava:'🐧',s:sv(2,'Лижі','Своє','Ні','Подумаю','Їм усе','',['Яєчня з беконом'],['Печена картопля з білими сосисками','Чилі сін карне з рисом'])},
-{id:'u4',name:'Іра',ava:'🐼',s:sv(0,'Лижі','Потрібен','Так','Так','Їм усе','Лактоза',['Вівсянка','Фрукти'],['Стир-фрай з тофу і рисом','Борщ із пампушками'])},
+{id:'u2',email:'olya@gmail.com',name:'Оля',ava:'🦊',s:sv(1,'Борд','Потрібен','Подумаю','Так','Вегетаріанське','Горіхи',['Мюслі з йогуртом','Овочі й фрукти'],['Паста з песто і капрезе','Стир-фрай з тофу і рисом','Вареники з картоплею і грибами'])},
+{id:'u3',name:'Макс',ava:'🐧',s:sv(2,'Лижі','Своє','Ні','Подумаю','Їм усе','',['Інгліш брекфаст'],['Печена картопля з білими сосисками','Чилі сін карне з рисом'])},
+{id:'u4',name:'Іра',ava:'🐼',s:sv(0,'Лижі','Потрібен','Так','Так','Їм усе','Лактоза',['Вівсянка','Овочі й фрукти'],['Стир-фрай з тофу і рисом','Борщ із пампушками'])},
 {id:'u5',name:'Тарас',ava:'🦉',s:sv(3,'Борд','Своє','Ні','Ні','Їм усе','',['Круасан і кава'],['Фламкухен','Чилі сін карне з рисом','Паста з вершками й грибами'])},
 {id:'u6',name:'Соня',ava:'🐨',s:sv(2,'Лижі','Потрібен','Ні','Так','Їм усе','',['Сирники','Млинці'],['Вареники з картоплею і грибами','Борщ із пампушками','Паста з песто і капрезе'])},
 {id:'u7',name:'Дмитро',ava:'🐺',s:sv(2,'Борд','Своє','Ні','Так','Їм усе','',[],['Печена картопля з білими сосисками','Фламкухен'])},
 {id:'u8',name:'Катя',ava:'🦌',s:sv(1,'Лижі','Потрібен','Подумаю','Подумаю','Вегетаріанське','',['Тости з авокадо'],['Паста з песто і капрезе','Вареники з картоплею і грибами','Шакшука'])},
-{id:'u9',name:'Богдан',ava:'🐯',s:sv(2,'Борд','Потрібен','Ні','Так','Їм усе','',['Бутерброди','Яєчня з беконом'],['Чилі сін карне з рисом','Борщ із пампушками'])}],
+{id:'u9',name:'Богдан',ava:'🐯',s:sv(2,'Борд','Потрібен','Ні','Так','Їм усе','',['Тости з сиром і шинкою','Інгліш брекфаст'],['Чилі сін карне з рисом','Борщ із пампушками'])}],
 rooms:[{n:'Спальня 1',beds:'Ліжко queen size',cap:2,sh:false,ppl:['u1','u6']},{n:'Спальня 2',beds:'Два односпальні ліжка',cap:2,sh:false,ppl:['u3','u7']},{n:'Спальня 3',beds:'Двоспальне ліжко',cap:2,sh:true,ppl:['u2','u8']},{n:'Спальня 4',beds:'Двоспальне на антресолі й односпальне розкладне внизу',cap:3,sh:false,ppl:['u4','u5']}],
 days:[{d:20,res:'',title:'Приліт і заселення',note:'',items:[{t:'18:00',l:'Збір в аеропорту Женеви'},{t:'18:15',l:'Їдемо в Шамоні, близько години'},{t:'19:30',l:'Заселення в шале'}],dinT:'20:30',din:'Вареники з картоплею і грибами',eve:[]},
 {d:21,res:'bt',title:'',note:'',items:ski(),dinT:'19:30',din:'Раклет',eve:[]},
@@ -92,10 +107,7 @@ res:[{id:'bt',name:'Le Tour — Balme — Vallorcine',short:'Balme',lvl:2,alt:'1
  food:[{n:'Le Désert Blanc',t:'На вершині Grandes Platières, вид на Монблан, є вегетаріанське.',url:'https://www.google.com/maps/search/?api=1&query=Le%20D%C3%A9sert%20Blanc%20Flaine'},
  {n:'La Luge à Téran',t:'Затишне шале на трасі Dahu, савойська кухня.',url:'https://www.google.com/maps/search/?api=1&query=La%20Luge%20%C3%A0%20T%C3%A9ran%20Samo%C3%ABns'},
  {n:'Lou Caboëns',t:'Біля верхньої станції Grand Massif Express у Samoëns 1600, є вегетаріанське.',url:'https://www.google.com/maps/search/?api=1&query=Lou%20Cabo%C3%ABns%20Samo%C3%ABns'}]}],
-info:{tips:['Курорти долини не з’єднані між собою, крім Brévent і Flégère: між ними канатка.','Новачкам: Le Tour — Balme, частково Brévent — Flégère.','Не для новачків: Grands Montets.','Сюди їдуть не лише за трасами: таких видів, як у Шамоні, більше ніде в Альпах.'],
- rentNote:'Ціни 2025 року за 3 дні. Онлайн зазвичай дешевше.',
- rent:[{n:'Intersport',p:'72–86 €',u:'https://www.intersport-rent.fr/en/booking/2025-02-20/2025-02-22/1087?partenaire=6'},{n:'ekosport',p:'81–96 €',u:'https://www.ekosport-rent.com/en/rent'},{n:'Battendier Sports',p:'88,80–97,60 €',u:'https://battendier-sports.notresphere.com/en-gb/rental-gear'},{n:'Le Prieuré Skishop',p:'92–110 €',u:'https://www.chamonix-le-prieure-ski-rental.com/'}],
- spa:[{n:'Deep Nature Chamonix',p:'37 € · 2 год',u:'https://www.deepnatureresorts.com/chamonix/reserver/spa'},{n:'Thermes de Saint-Gervais',p:'48 € · до 22:00',u:'https://spa.thermes-saint-gervais.com/en/'}]},
+info:{tips:['Курорти долини не з’єднані між собою, крім Brévent і Flégère: між ними канатка.','Новачкам: Le Tour — Balme, частково Brévent — Flégère.','Не для новачків: Grands Montets.','Сюди їдуть не лише за трасами: таких видів, як у Шамоні, більше ніде в Альпах.']},
 house:{addr:'Servoz, точну адресу надішлю ближче до поїздки',wifi:'Безкоштовний, пароль скажу на місці',in:'Сб 20 лют, після 16:00 (ми приїдемо близько 19:30)',out:'Сб 27 лют, до 10:00',washer:'У хаті є пральна машина і сушарка.'},
 wash:[['Термобілизна','Делікатне','Délicat','30°','800'],['Мериноса','Вовна','Laine','30°','600'],['Куртка й штани','Спорт','Sport / Synthétique','30°','600'],['Шкарпетки, бафи','Синтетика','Synthétique','40°','800']],
 book:{'21-m-0-0':'u3','21-m-0-1':'u6','21-m-0-3':'u1','21-m-0-5':'u4','21-m-1-0':'u2','21-m-1-2':'u5','21-m-1-4':'u7','21-m-1-6':'u8','21-e-0-1':'u2','21-e-0-2':'u5','21-e-1-0':'u4','21-e-1-3':'u6','22-m-0-2':'u1','22-m-1-1':'u2','22-e-0-0':'u7','23-m-1-2':'u3'}}}
@@ -130,9 +142,14 @@ const SPI='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" a
 const DZI='<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="2" y="15" width="4" height="5" rx="1"/><rect x="7.3" y="10" width="4" height="10" rx="1"/><rect x="12.6" y="6" width="4" height="14" rx="1"/><rect x="18" y="3" width="4" height="17" rx="1"/></svg>';
 const LIFT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-label="підйомник"><path d="M2 4l20 4M12 6v4"/><rect x="6" y="10" width="12" height="9" rx="2"/><path d="M6 14h12"/></svg>';
 const WARN='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 3 2 20h20zM12 10v4M12 17v.5"/></svg>';
+const BACKI='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+const FWDI='<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const EXTI='<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
+const PINI='<svg class="chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21.5s7-6.3 7-11.5a7 7 0 0 0-14 0c0 5.2 7 11.5 7 11.5z"/><circle cx="12" cy="10" r="2.5"/></svg>';
+const SEENI='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Прочитано"><path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const FORK='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/></svg>';
-const IC={set:'<circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/><circle cx="12" cy="12" r="7"/>',today:'<path d="M4 7h16v13H4zM4 11h16M9 4v5M15 4v5"/>',shower:'<path d="M4 21V7.5A3.5 3.5 0 0 1 7.5 4h3A3.5 3.5 0 0 1 14 7.5V9"/><path d="M8.5 13.5a5.5 4.5 0 0 1 11 0z"/><path d="M10 17l-.6 1.6M14 17v1.8M18 17l.6 1.6M11.8 20.5v.6M16.2 20.5v.6"/>',res:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8l2 3"/>',house:'<path d="M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>',group:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 5.4"/>'};
-const TABS=[['today','Сьогодні'],['res','Курорти'],['house','Хата'],['group','Група'],['set','Налаштування']];
+const IC={set:'<circle cx="12" cy="8" r="4"/><path d="M4 21c.7-4.4 3.8-6.8 8-6.8s7.3 2.4 8 6.8"/>',today:'<path d="M4 7h16v13H4zM4 11h16M9 4v5M15 4v5"/>',shower:'<path d="M4 21V7.5A3.5 3.5 0 0 1 7.5 4h3A3.5 3.5 0 0 1 14 7.5V9"/><path d="M8.5 13.5a5.5 4.5 0 0 1 11 0z"/><path d="M10 17l-.6 1.6M14 17v1.8M18 17l.6 1.6M11.8 20.5v.6M16.2 20.5v.6"/>',res:'<path d="M2 20 9 8l4 6 3-4 6 10z"/><path d="M9 8l2 3"/>',house:'<path d="M3 11 12 4l9 7M6 9.5V20h12V9.5M10 20v-6h4v6"/>',group:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.5 6-5.5s5.4 1.9 6 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.6c2.4.2 4 1.9 4.5 5.4"/>'};
+const TABS=[['today','Сьогодні'],['res','Курорти'],['house','Хата'],['group','Група'],['set','Профіль']];
 
 function myBook(d){return ses(d).map(s=>{const k=Object.keys(S.book).find(k=>k.startsWith(d+'-'+s+'-')&&S.book[k]===me());if(!k)return null;const[, ,b,i]=k.split('-');return SL[s].t+' '+tm(SL[s].s+SLEN()*i)+' · '+S.baths[b]}).filter(Boolean)}
 function strip(cur,act,mark){return '<div class="strip">'+S.days.map(x=>`<button data-a="${act}" data-v="${x.d}" aria-pressed="${x.d===cur}" class="${x.d===S.today?'tod':''}"><span>${wd(x.d)}</span><b>${x.d}</b>${mark&&mark(x.d)?'<i class="mk" aria-label="є бронювання">✓</i>':''}</button>`).join('')+'</div>'}
@@ -152,25 +169,25 @@ const unseen=f=>on(f)&&S.fresh?.[f]&&!S.fresh[f].seen.includes(me());
 function markSeen(){FEAT.forEach(([f,,,,tab])=>{if(!unseen(f)||S.page)return;if(S.tab===tab&&(f!=='poll'||S.gsub==='food')&&(f!=='shower'||S.hsub==='shower')&&(f!=='rooms'||S.hsub!=='shower'))S.fresh[f].seen.push(me())})}
 const lockbar=f=>isA()&&!on(f)?`<div class="lockbar"><span>🔒 Учасники ще не бачать: ${esc(FD(f)[2].toLowerCase())}</span><button data-a="featOn" data-v="${f}">Відкрити</button></div>`:'';
 const locked=f=>{const[,ic,t,d]=FD(f);return `<div class="lock"><span class="li">${ic}</span><h3>${t} — згодом</h3><p>${d}. Відкриється за кілька днів до поїздки, ми повідомимо.</p></div>`};
-function newCard(){const n=FEAT.filter(([f])=>unseen(f));if(!n.length||isA())return '';return `<div class="newc"><h3>✨ Нове в подорожі</h3>${n.map(([f,ic,t,d,tab])=>`<button data-a="openFeat" data-v="${f}"><span>${ic}</span><span><b>${t}</b><small>${d}</small></span><i>→</i></button>`).join('')}</div>`}
+function newCard(){const n=FEAT.filter(([f])=>unseen(f));if(!n.length||isA())return '';return `<div class="newc"><h3>✨ Нове в подорожі</h3>${n.map(([f,ic,t,d,tab])=>`<button data-a="openFeat" data-v="${f}"><span>${ic}</span><span><b>${t}</b><small>${d}</small></span><i>${FWDI}</i></button>`).join('')}</div>`}
 function linksHTML(){const ad=isA(),b=(k,cls,ic,l)=>linkOK(k)?`<a class="btn ${cls}" href="${esc(S[k])}" target="_blank" rel="noopener">${ic}${l}</a>`:ad?`<button class="btn addl" data-a="adminLinks">+ ${l}</button>`:'';
  const tg=b('tg','tg',TGI,'Чат у Telegram'),sp=b('spotify','sp',SPI,'Spotify'),dz=b('deezer','dz',DZI,'Deezer');
  if(!tg&&!sp&&!dz)return '';return `<div class="links2">${tg}${sp||dz?`<h3 class="plh">Плейліст поїздки</h3>${sp}${dz}`:''}</div>`}
-const ciTodo=()=>{const d=ciDone(U(me()));return `<button data-a="ciMe" class="${d?'':'need'}"><span>🛂</span><span><b>Дані для чекіну</b><small>${d?'Заповнено ✓ · можна змінити':'Потрібні власнику шале — 2 хвилини'}</small></span><i>→</i></button>`};
+const ciTodo=()=>{const d=ciDone(U(me()));return `<button data-a="ciMe" class="${d?'':'need'}"><span>🛂</span><span><b>Дані для чекіну</b><small>${d?'Заповнено ✓ · можна змінити':'Потрібні власнику шале — 2 хвилини'}</small></span><i>${FWDI}</i></button>`};
 function vToday(){if(!sees('sched'))return vPre();return newCard()+lockbar('sched')+(sees('checkin')&&!ciDone(U(me()))?`<div class="todo" style="margin-top:14px">${ciTodo()}</div>`:'')+vTodayFull()}
 function vPre(){const soon=FEAT.filter(([f])=>!on(f));
  return (Date.now()<START?cdHTML():'')+newCard()+`<section class="sec"><h2>Що вже можна</h2></section><div class="todo">${sees('checkin')?ciTodo():''}
- <button data-a="editMe"><span>✍️</span><span><b>Перевір свою анкету</b><small>Рівень, прокат, інструктор</small></span><i>→</i></button>
- <button data-a="goFood"><span>😋</span><span><b>Відміть, що любиш їсти</b><small>З топу оберемо вечері</small></span><i>→</i></button>
- <button data-a="tab" data-v="res"><span>🏔️</span><span><b>Подивись курорти й траси</b><small>Must have і що оминати новачкам</small></span><i>→</i></button>
- <button data-a="hsub0" data-v="house"><span>🏡</span><span><b>Глянь на нашу хату</b><small>Фото, адреса, прання</small></span><i>→</i></button></div>
+ <button data-a="editMe"><span>✍️</span><span><b>Перевір свою анкету</b><small>Рівень, прокат, інструктор</small></span><i>${FWDI}</i></button>
+ <button data-a="goTaste"><span>😋</span><span><b>Відміть, що любиш їсти</b><small>З топу оберемо вечері</small></span><i>${FWDI}</i></button>
+ <button data-a="tab" data-v="res"><span>🏔️</span><span><b>Подивись курорти й траси</b><small>Must have і що оминати новачкам</small></span><i>${FWDI}</i></button>
+ <button data-a="hsub0" data-v="house"><span>🏡</span><span><b>Глянь на нашу хату</b><small>Фото, адреса, прання</small></span><i>${FWDI}</i></button></div>
  ${soon.length?`<div class="soonc"><span>🔒</span><p>Більше деталей і функцій відкриється ближче до подорожі. Ми повідомимо!</p></div>`:''}
  ${linksHTML()}`}
 function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  return (Date.now()<START?cdHTML():'')+strip(S.sel,'sel')+`<section class="dayhead"><p class="lbl">${wd(x.d)}, ${x.d} лютого${x.d===S.today?' · сьогодні':''}</p><h2>${esc(dtitle(x))}</h2>${x.note?`<p class="note">${esc(x.note)}</p>`:''}</section>
- ${r?`<button class="rcard" data-a="openRes" data-v="${r.id}" data-f="day"><img src="${r.imgs?.[0]||'assets/img/map.jpg'}" alt=""><div><b>${esc(r.name)}</b><span>${esc(r.alt||r.tag)}${r.lvl?' · <span class="stars" style="display:inline">'+stars(r.lvl)+'</span>':''}</span><span class="go">Сторінка курорту →</span></div></button>`:''}
+ ${r?`<button class="rcard" data-a="openRes" data-v="${r.id}" data-f="day"><img src="${r.imgs?.[0]||'assets/img/valley.jpg'}" alt=""><div><b>${esc(r.name)}</b><span>${esc(r.alt||r.tag)}${r.lvl?' · <span class="stars" style="display:inline">'+stars(r.lvl)+'</span>':''}</span><span class="go">Сторінка курорту ${FWDI}</span></div></button>`:''}
  <ol class="tl">${sortT(x.items).map(it=>`<li><time>${esc(it.t)}</time><span>${esc(it.k==='dep'&&r&&it.l==='Виїзд на курорт'?'Виїзд на '+r.short:it.l)}</span></li>`).join('')}</ol>
- ${(ev=>ev.length?`<h3 class="h3">Вечір</h3><ol class="tl">${ev.map(e=>e.dn?`<li class="dnl"><time>${esc(e.t)}</time><span><small>${e.home?'Вечеря вдома':'Вечеря'}</small><button class="${e.poll?'lnkpoll':'lnkdish'}" data-a="goFood">${esc(e.l)} →</button></span></li>`:`<li><time>${esc(e.t)}</time><span>${esc(e.l)}</span></li>`).join('')}</ol>`:'')(sortT([...x.eve,...(x.din==null?[]:[{t:x.dinT||'',l:dinL(x),dn:1,home:!!x.din||!!x.poll,poll:!!x.poll}])]))}
+ ${(ev=>ev.length?`<h3 class="h3">Вечір</h3><ol class="tl">${ev.map(e=>e.dn?`<li class="dnl"><time>${esc(e.t)}</time><span><small>${e.home?'Вечеря вдома':'Вечеря'}</small><button class="${e.poll?'lnkpoll':'lnkdish'}" data-a="goFood">${esc(e.l)} ${FWDI}</button></span></li>`:`<li><time>${esc(e.t)}</time><span>${esc(e.l)}</span></li>`).join('')}</ol>`:'')(sortT([...x.eve,...(x.din==null?[]:[{t:x.dinT||'',l:dinL(x),dn:1,home:!!x.din||!!x.poll,poll:!!x.poll}])]))}
  ${isA()?`<div class="edit"><button class="btn ghost wide" data-a="editDay">Редагувати сторінку дня</button></div>`:''}
  ${sees('shower')?`<div class="card"><h3>Мій душ</h3>${mb.length?`<ul class="mine-list">${mb.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">На цей день ще нічого не забронював</p>'}<button class="btn" data-a="goShower">${mb.length?'Змінити':'Забронювати слот'}</button></div>`:''}
  ${linksHTML()}
@@ -179,7 +196,7 @@ function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
 let ED=null;
 const erow=(g,i,it)=>`<div class="erow"><input class="in" type="text" inputmode="numeric" maxlength="5" placeholder="19:30" aria-label="Час" data-r="${g}.${i}.t" value="${esc(it.t)}"><input class="in" aria-label="Що відбувається" data-r="${g}.${i}.l" value="${esc(it.l)}" placeholder="Що відбувається"><button class="x" data-a="edDel" data-v="${g}.${i}" aria-label="Видалити">✕</button></div>`;
 function vDayEdit(){const x=ED,miss=PRE.map((p,i)=>[p,i]).filter(([p])=>!x.items.some(it=>it.l===p[1]||(p[2]&&it.k===p[2])));
- return `<div class="back"><button data-a="edCancel">← Скасувати</button></div>
+ return `<div class="back"><button data-a="edCancel">${BACKI}Скасувати</button></div>
  <section class="sec" style="margin-top:4px"><h2>${wd(x.d)}, ${x.d} лютого</h2><p>Сторінка дня: усе, що побачать учасники</p></section>
  <div class="pad">
  <label class="f"><span>Курорт</span><select class="in" data-r="res"><option value="">Без курорту</option>${S.res.map(r=>`<option value="${r.id}" ${r.id===x.res?'selected':''}>${esc(r.name)}</option>`).join('')}</select></label>
@@ -223,15 +240,18 @@ function assignSheet(k){const[d,s,b,i]=k.split('-'),cur=S.book[k];
  <div class="btns">${cur?`<button class="btn ghost" data-a="assign" data-v="${k}|">Звільнити слот</button>`:''}<button class="btn ghost" data-a="close">Скасувати</button></div>`)}
 
 const GAL=[['assets/img/h-outside.jpg','Шале ззовні'],['assets/img/h-yard.jpg','Вхід і подвір’я'],['assets/img/h-living.jpg','Вітальня з підвісним каміном'],['assets/img/h-lounge.jpg','Вітальня'],['assets/img/h-kitchen.jpg','Кухня'],['assets/img/h-bed1.jpg','Спальня під дахом'],['assets/img/h-bed2.jpg','Спальня'],['assets/img/h-kids.jpg','Кімната з двома ліжками'],['assets/img/h-bath.jpg','Ванна кімната'],['assets/img/h-shower.jpg','Душова']];
-const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><div><b>${esc(x.n)}</b><span>${esc(x.p)}</span></div><i>↗</i></a></li>`;
+const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${esc(x.n)}</b>${x.p?`<span>${esc(x.p)}</span>`:''}</div><i>${EXTI}</i></a></li>`;
 
+const eur=n=>n.toFixed(2).replace('.',',').replace(',00','');
+const rentT=(h,c,l)=>`<div class="wt rt"><div class="wh"><b>${h}</b><span>${c}</span><span>Боти</span><span>Шолом</span><span>Разом</span></div>${l.map(([n,...x])=>`<div class="wr"><b>${n}</b>${x.map(v=>`<span>${eur(v)}</span>`).join('')}<span class="tot">${eur(x.reduce((a,v)=>a+v,0))}</span></div>`).join('')}</div>`;
+const rentHTML=()=>(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Рівень','Лижі',RENT.ski)+rentT('🏂 Рівень','Борд',RENT.brd)+`<ul class="links">${lnk(RENT)}</ul>`;
 function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
- <button class="map" data-a="map" data-v="assets/img/map.jpg" data-t="Мапа долини"><img src="assets/img/map.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
- <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">→</span></button></li>`}).join('')}</ul>
+ <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
+ <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
  <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
- <section class="sec"><h2>Прокат</h2><p>${esc(I.rentNote)}</p><ul class="links">${I.rent.map(lnk).join('')}</ul></section>
- <section class="sec"><h2>СПА</h2><p>Ціни 2025 року, на людину</p><ul class="links">${I.spa.map(lnk).join('')}</ul></section>`}
+ <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого. Онлайн-ціни в € на 30.12.2026.</p>${rentHTML()}</section>
+ <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
 
 function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x=>x.res===r.id),ad=isA();
  const has=(u,t)=>(u.tags||[]).includes(t);
@@ -240,13 +260,13 @@ function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x
   ${ad?`<div class="arow">${['must','beg','avoid'].map(t=>`<button data-a="tagT" data-v="${ri}.${ui}.${t}" aria-pressed="${has(u,t)}">${TG[t]}</button>`).join('')}<button data-a="runCol" data-v="${ri}.${ui}">Колір</button><button data-a="runLift" data-v="${ri}.${ui}">${u.lift?'Без підйомника':'Підйомник'}</button><button data-a="runDel" data-v="${ri}.${ui}">Видалити</button></div>`:''}</div></li>`;
  const ix=r.runs.map((u,ui)=>[u,ui]),must=ix.filter(([u])=>has(u,'must')),beg=ix.filter(([u])=>has(u,'beg')),avoid=ix.filter(([u])=>has(u,'avoid')),rest=ix.filter(([u])=>!has(u,'must')&&!has(u,'beg'));
  const grp=(h,c,l)=>l.length?`<section class="grp"><h3><i style="background:${c}"></i>${h}</h3><ul class="runs">${l.map(([u,ui])=>runC(u,ui)).join('')}</ul></section>`:'';
- const img0=r.imgs[0]||'assets/img/map.jpg';
- return `<div class="back"><button data-a="back">← ${S.page.from==='day'?'До дня':'Усі курорти'}</button></div>
+ const img0=r.imgs[0]||'assets/img/valley.jpg';
+ return `<div class="back"><button data-a="back">${BACKI}${S.page.from==='day'?'До дня':'Усі курорти'}</button></div>
  <div class="rhero" style="background-image:url(${img0})"><h2>${esc(r.name)}</h2></div>
  <div class="f4"><div><span>Висота</span>${E('b',`res.${ri}.alt`,r.alt)}</div><div><span>Рівень</span><b class="stars" ${ad?`data-a="lvl" data-v="${ri}" role="button" tabindex="0" style="cursor:pointer"`:''}>${stars(r.lvl)||'—'}</b></div>
  <div><span>Кількість трас</span>${E('b',`res.${ri}.cnt`,r.cnt)}</div><div><span>Їдемо</span><b>${(sees('sched')?when:[]).map(x=>`<button class="lnk" data-a="toDay" data-v="${x.d}">${wd(x.d)} ${x.d}</button>`).join('')||'—'}</b></div></div>
- <div class="btns" style="margin:12px 16px 0"><button class="btn" data-a="pdf" data-v="${ri}">PDF курорту</button>${r.map?`<a class="btn ghost" href="${esc(r.map)}" target="_blank" rel="noopener">Інтерактивна мапа ↗</a>`:''}</div>
- <div class="thumbs">${(r.imgs.length?r.imgs:['assets/img/map.jpg']).map((im,i,a)=>`<button data-a="map" data-v="${im}" data-t="${esc(r.short)}: мапа"><img src="${im}" alt="Мапа трас ${esc(r.short)}"><span>${a.length>1?'Мапа '+(i+1):'Мапа трас на весь екран'}</span></button>`).join('')}</div>
+ <div class="btns" style="margin:12px 16px 0">${pdfOf(r)?`<a class="btn" href="${esc(pdfOf(r))}" target="_blank" rel="noopener">PDF курорту</a>`:''}${r.map?`<a class="btn ghost" href="${esc(r.map)}" target="_blank" rel="noopener">Інтерактивна мапа${EXTI}</a>`:''}</div>
+ <div class="thumbs">${(r.imgs.length?r.imgs:['assets/img/valley.jpg']).map((im,i,a)=>`<button data-a="map" data-v="${im}" data-t="${esc(r.short)}: мапа"><img src="${im}" alt="Мапа трас ${esc(r.short)}"><span>${a.length>1?'Мапа '+(i+1):'Мапа трас на весь екран'}</span></button>`).join('')}</div>
  <div class="rbody">${E('p',`res.${ri}.text`,r.text)}${r.price?`<p class="note">Скіпас: ${esc(r.price)}</p>`:''}</div>
  ${r.demo?'<p class="demo">Контент цього курорту — демо, заміниш своїм.</p>':''}
  ${r.runs.length?'':'<div class="card"><p class="pre">Конкретних трас тут ще не додано. Дивись інтерактивну мапу курорту.</p></div>'}
@@ -254,8 +274,8 @@ function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x
  ${avoid.length?`<section class="grp"><h3><i style="background:var(--acc)"></i>Новачкам краще уникати</h3><ul class="av">${avoid.map(([u])=>`<li>${dots(u)}<div><b>${esc(u.n)}</b><small>${esc(u.warn||u.t)}</small></div></li>`).join('')}</ul></section>`:''}
  ${grp(must.length||beg.length?'Інші траси':'Траси','var(--mut)',rest)}
  ${ad?`<div class="pad" style="margin-top:12px"><button class="btn ghost wide" data-a="addRun" data-v="${ri}">+ Додати трасу</button></div>`:''}
- ${r.food.length||ad?`<section class="grp"><h3>Де поїсти й випити</h3>${r.food.map((f,fi)=>`<div class="food">${FORK}<div>${E('b',`res.${ri}.food.${fi}.n`,f.n)}${E('p',`res.${ri}.food.${fi}.t`,f.t)}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">На мапі ↗</a>`:''}</div></div>`).join('')}${ad?`<div class="btns"><button class="btn ghost" data-a="addFood" data-v="${ri}">+ Місце</button></div>`:''}</section>`:''}
- ${ad?`<section class="grp"><h3>Посилання (адмін)</h3><label class="f"><span>Інтерактивна мапа</span><input class="in" id="r-map" type="url" value="${esc(r.map)}" placeholder="https://…"></label><div class="btns"><button class="btn" data-a="resLink" data-v="${ri}">Зберегти</button></div><p class="note">PDF курорту додамо, коли скинеш файли.</p></section>`:''}`}
+ ${r.food.length||ad?`<section class="grp"><h3>Де поїсти й випити</h3>${r.food.map((f,fi)=>`<div class="food">${FORK}<div>${E('b',`res.${ri}.food.${fi}.n`,f.n)}${E('p',`res.${ri}.food.${fi}.t`,f.t)}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">${PINI}На мапі</a>`:''}</div></div>`).join('')}${ad?`<div class="btns"><button class="btn ghost" data-a="addFood" data-v="${ri}">+ Місце</button></div>`:''}</section>`:''}
+ ${ad?`<section class="grp"><h3>Посилання (адмін)</h3><label class="f"><span>Інтерактивна мапа</span><input class="in" id="r-map" type="url" value="${esc(r.map)}" placeholder="https://…"></label><div class="btns"><button class="btn" data-a="resLink" data-v="${ri}">Зберегти</button></div>${pdfOf(r)?'':'<p class="note">PDF курорту додамо, коли скинеш файл.</p>'}</section>`:''}`}
 
 function roomsHTML(){const ad=isA(),cap=S.rooms.reduce((a,r)=>a+r.cap,0),placed=S.rooms.flatMap(r=>r.ppl),un=S.users.filter(u=>!placed.includes(u.id));return `<section class="sec"><h2>Спальні</h2><p>${placed.length} з ${S.users.length} людей розселено · ${cap} спальних місць</p></section>
  ${S.rooms.map((r,i)=>{const mine=r.ppl.includes(me());return `<article class="room ${mine?'me':''}"><div class="rh"><div>${E('b',`rooms.${i}.n`,r.n)}${E('span',`rooms.${i}.beds`,r.beds,'rb')}</div>${r.sh?`<em class="shw">з душовою</em>`:''}</div>
@@ -268,10 +288,10 @@ function vHouseTab(){return hseg()+(S.hsub==='shower'?vShower():vHouse())}
 function applyTheme(){const t=S?.theme||'system';document.documentElement.style.colorScheme=t==='system'?'':t}
 function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow"><span><b>${l}</b><small>${d}</small></span><input type="checkbox" class="tgl" data-pref="${k}" ${P[k]?'checked':''}></label>`;
  return `<section class="sec" style="margin-top:18px"><div class="meh"><span class="mava">${u.ava}</span><div><h2>${esc(u.name)}</h2><p class="note" style="margin:2px 0 0">${isA()?'Адмін поїздки':esc(LV[u.s.lvl]||'Учасник')+(u.s.gear?' · '+esc(u.s.gear):'')}</p></div></div>
- <div class="setl"><button data-a="editMe"><span>✍️</span><span><b>Профіль і анкета</b><small>Ім’я, тваринка, рівень, прокат</small></span><i>→</i></button>
- ${sees('checkin')?`<button data-a="ciMe"><span>🛂</span><span><b>Дані для чекіну</b><small>${ciDone(u)?'Заповнено ✓':'Ще не заповнено'}</small></span><i>→</i></button>`:''}
- <button data-a="goFood"><span>😋</span><span><b>Мої смаки</b><small>Сніданки й вечері</small></span><i>→</i></button>
- ${isA()?'<button data-a="admin"><span>🛠️</span><span><b>Адмінка</b><small>Алерт, що бачать учасники, посилання</small></span><i>→</i></button>':''}</div></section>
+ <div class="setl"><button data-a="editMe"><span>✍️</span><span><b>Профіль і анкета</b><small>Ім’я, ава, рівень, прокат</small></span><i>${FWDI}</i></button>
+ ${sees('checkin')?`<button data-a="ciMe"><span>🛂</span><span><b>Дані для чекіну</b><small>${ciDone(u)?'Заповнено ✓':'Ще не заповнено'}</small></span><i>${FWDI}</i></button>`:''}
+ <button data-a="goTaste"><span>😋</span><span><b>Мої смаки</b><small>Сніданки й вечері</small></span><i>${FWDI}</i></button>
+ ${isA()?`<button data-a="admin"><span>🛠️</span><span><b>Адмінка</b><small>Алерт, що бачать учасники, посилання</small></span><i>${FWDI}</i></button>`:''}</div></section>
  <section class="sec"><h2>Тема</h2><div class="seg" style="margin:10px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))">${[['system','Як у системі'],['light','Світла'],['dark','Темна']].map(([k,l])=>`<button data-a="theme" data-v="${k}" aria-pressed="${(S.theme||'system')===k}">${l}</button>`).join('')}</div></section>
  <section class="sec"><h2>Сповіщення</h2><div class="feats">${sw('vib','Вібрація на алерти','Коротко, коли Вадос пише щось важливе')}${sw('shRem','Нагадати про мій душ','За 10 хв до слоту')}${sw('pollRem','Нагадати проголосувати','Якщо до 17:00 ще не обрав вечерю')}</div></section>
  <section class="sec"><h2>Акаунт</h2><dl class="facts" style="margin:8px 0 0"><div><dt>Імейл</dt><dd>${esc((DEMO?u.email:AUTH?.email)||'—')} <button class="lnk" data-a="mailEdit">Змінити</button></dd></div></dl>
@@ -281,7 +301,7 @@ function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow
 function vHouse(){const h=S.house,ad=isA(),cap=S.rooms.reduce((a,r)=>a+r.cap,0),placed=S.rooms.flatMap(r=>r.ppl),un=S.users.filter(u=>!placed.includes(u.id));
  return `<section class="sec" style="margin-top:18px"><h2>Хата</h2><p>Servoz · 4 спальні · 2 ванні</p></section>
  <div class="gal" id="gal">${GAL.map(([f,c],i)=>`<figure><button data-a="photo" data-v="${i}"><img src="${f}" alt="${esc(c)}" loading="lazy"></button><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
- <div class="galnav"><span>${GAL.length} фото</span><button data-a="gal" data-v="-1" aria-label="Попереднє фото">←</button><button data-a="gal" data-v="1" aria-label="Наступне фото">→</button></div>
+ <div class="galnav"><span>${GAL.length} фото</span><button data-a="gal" data-v="-1" aria-label="Попереднє фото">${BACKI}</button><button data-a="gal" data-v="1" aria-label="Наступне фото">${FWDI}</button></div>
  <dl class="facts">${[['Адреса','addr'],['Wi-Fi','wifi'],['Заселення','in'],['Виселення','out']].map(([l,k])=>`<div><dt>${l}</dt>${E('dd','house.'+k,h[k])}</div>`).join('')}</dl>
  ${sees('rooms')?lockbar('rooms')+roomsHTML():`<div style="margin-top:24px">${locked('rooms')}</div>`}
  <section class="sec"><h2>Ванні</h2><dl class="facts" style="margin:6px 0 0"><div><dt>${esc(S.baths[0])}</dt><dd>Ванна або душ, туалет</dd></div><div><dt>${esc(S.baths[1])}</dt><dd>Тільки душ, туалет. При спальні з душовою</dd></div><div><dt>Туалет</dt><dd>Ще один окремий</dd></div></dl></section>
@@ -300,7 +320,7 @@ function survey(s){const ch=(n,opts,v)=>`<div class="ch">${opts.map((o,i)=>{cons
  <div class="f"><span>Лижі чи борд</span>${ch('gear',['Лижі','Борд'],s.gear)}</div>
  <div class="f"><span>Прокат спорядження (+150 €)</span>${ch('rent',['Потрібен','Своє'],s.rent)}</div>
  <div class="f"><span>Потрібен інструктор?</span>${ch('instr',['Так','Ні','Подумаю'],s.instr)}</div>
- <div class="f"><span>Підеш у сауну?</span>${ch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>
+ <div class="f"><span>Підеш у сауну?</span><small class="note" style="margin:0">Не голі, в купальниках 😅</small>${ch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>
  <div class="f"><span>Харчування</span>${ch('food',['Їм усе','Вегетаріанське','Веган','Інше'],s.food)}</div>
  <label class="f"><span>Алергії, непереносимості</span><input class="in" id="s-allergy" value="${esc(s.allergy)}" placeholder="Наприклад, горіхи"></label>
  `}
@@ -328,7 +348,7 @@ function vFood(){const me_=U(me()),T=S.today+1,tm_=D(T),td=D(S.today),ad=isA();
  return gseg()+lockbar('poll')+top+`
  ${sees('sched')&&td&&td.din!=null?`<p class="note" style="margin:10px 16px 0">Сьогодні: ${esc(dinL(td))}</p>`:''}
  ${sees('sched')?`<section class="sec"><h2>Меню тижня</h2><div class="menu">${S.days.filter(x=>x.din!=null).map(x=>`<button class="mrow ${x.d===S.today?'tod':''}" data-a="toDay" data-v="${x.d}"><span>${wd(x.d)} ${x.d}</span><b>${esc(dinL(x))}</b></button>`).join('')}</div></section>`:''}
- <section class="sec"><h2>Мої смаки</h2><p>Тапай, що любиш — від цього залежить меню й закупки. Інші бачать тільки підсумок.</p>
+ <section class="sec" id="taste"><h2>Мої смаки</h2><p>Тапай, що любиш — від цього залежить меню й закупки. Інші бачать тільки підсумок.</p>
  ${multi('brk','Сніданки',BRK,me_.s.brk,1)}${multi('din','Вечері',DIN,me_.s.din,1)}</section>
  ${ad?`<section class="sec"><h2>Для закупок</h2><p>Бачиш тільки ти як адмін</p><dl class="facts" style="margin:8px 0 0"><div><dt>Харчування</dt><dd>${esc(Object.entries(S.users.reduce((a,u)=>{if(u.s.food)a[u.s.food]=(a[u.s.food]||0)+1;return a},{})).map(([k,v])=>k+' '+v).join(' · ')||'—')}</dd></div><div><dt>Алергії</dt><dd>${esc(S.users.filter(u=>u.s.allergy).map(u=>u.name+': '+u.s.allergy.toLowerCase()).join(', ')||'немає')}</dd></div></dl></section>${votes('din','Вечері',DIN)}${votes('brk','Сніданки',BRK)}`:''}`}
 function vGroup(){if(S.gsub==='food')return vFood();const us=S.users,c=f=>us.filter(f).length;
@@ -348,13 +368,14 @@ function renderSoft(){if(busyView()||S.page?.t==='day'){RPEND=true;return}render
 function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='shower'}$('adm').hidden=!isA();$('role').hidden=!DEMO;
  if(DEMO)$('role').innerHTML=`<button class="rst" data-a="reset" aria-label="Скинути демо-дані" title="Скинути демо-дані">↺</button><span>Прототип: дивлюсь як</span><div class="sg"><button data-a="role" data-v="admin" aria-pressed="${isA()}">Адмін</button><button data-a="role" data-v="user" aria-pressed="${!isA()}">Учасник</button></div>`;
  {const al=S.alert,rd=al&&(al.read||[]).includes(me());
- $('alert').innerHTML=al?`<button class="alert ${rd?'':'unread'}" role="status" data-a="alertRead"><span class="ai">${WARN}</span><div>${esc(al.text)}<small>Від адміна · ${esc(al.at)}${isA()?` · прочитали ${(al.read||[]).filter(id=>id!==me()).length} з ${S.users.length-1}`:''}</small></div><em>${rd?'✓':'Прочитав'}</em></button>`:'';
+ $('alert').innerHTML=al?`<button class="alert ${rd?'':'unread'}" role="status" data-a="alertRead"><span class="ai">${WARN}</span><div>${esc(al.text)}<small>Від адміна · ${esc(al.at)}${isA()?` · прочитали ${(al.read||[]).filter(id=>id!==me()).length} з ${S.users.length-1}`:''}</small></div><em>${rd?SEENI:'Прочитав'}</em></button>`:'';
  if(al&&!rd&&buzzed!==al.id+me()){buzzed=al.id+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
  markSeen();
  {const nf=FEAT.filter(([f])=>unseen(f)).map(x=>x[0]).join();if(nf&&!isA()&&buzzedF!==nf+me()){buzzedF=nf+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
  $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${FEAT.some(f=>f[4]===k&&unseen(f[0]))?'<i class="tdot"></i>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${IC[k]}</svg>${l}</button>`).join('');
  if(S.page?.t==='day'&&(!ED||!isA()))S.page=null;
- $('view').innerHTML=S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)();save();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}
+ {const pg=S.page?.t==='res'?'resort':S.page?.t==='day'?'day':S.tab==='house'&&S.hsub==='shower'?'shower':S.tab==='group'&&S.gsub==='food'?'food':S.tab;
+ $('view').innerHTML=`<div class="pg p-${pg}">${S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)()}</div>`}save();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}
 
 let tt,undo,buzzed=null,buzzedF=null;
 function toast(msg,un){undo=un;document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}</span>${un?'<button data-a="undo">Повернути</button>':''}`;$('app').append(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),3500)}
@@ -363,7 +384,8 @@ function closeSheet(){$('scrim')?.remove()}
 function setPath(k,v){const p=k.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p.at(-1)]=v;save()}
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+' о '+tm(d.getHours()*60+d.getMinutes())};
 const top0=()=>{$('view').scrollTop=0};
-function viewer(src,title,w){const x=document.createElement('div');x.className='viewer';x.id='viewer';x.innerHTML=`<div class="bar"><b>${esc(title)}</b><button data-a="zoom" data-v="-1" aria-label="Зменшити">−</button><button data-a="zoom" data-v="1" aria-label="Збільшити">+</button><button data-a="unmap" aria-label="Закрити">✕</button></div><div class="pane"><img id="mimg" src="${esc(src)}" alt="${esc(title)}" style="width:${w}%;max-width:none"></div>`;$('app').append(x)}
+function viewer(src,title,w){const x=document.createElement('div');x.className='viewer';x.id='viewer';x.innerHTML=`<div class="bar"><b>${esc(title)}</b><button data-a="zoom" data-v="-1" aria-label="Зменшити">−</button><button data-a="zoom" data-v="1" aria-label="Збільшити">+</button><button data-a="unmap" aria-label="Закрити">✕</button></div><div class="pane"><img id="mimg" src="${esc(src)}" alt="${esc(title)}" style="width:${w}%;max-width:none"></div>`;$('app').append(x);
+ if(innerWidth>=720){const im=$('mimg'),fit=()=>{const p=im.parentElement;if(p)im.style.width=Math.min(100,Math.floor(p.clientHeight*im.naturalWidth/im.naturalHeight/p.clientWidth*100))+'%'};im.complete&&im.naturalWidth?fit():im.onload=fit}}
 function pollSuggest(dn){const planned=S.days.filter(x=>x.d!==dn).map(x=>x.din).filter(Boolean),c=o=>S.users.filter(u=>(u.s.din||[]).includes(o)).length,all=pool('din',DIN).sort((a,b)=>c(b)-c(a));return{c,all,planned,top:all.filter(o=>!planned.includes(o)).slice(0,3)}}
 const plRow=(o,on,c,inMenu)=>`<label class="pli"><input type="checkbox" value="${esc(o)}" ${on?'checked':''}><span class="oe">${emo(o)}</span><span><b>${esc(o)}</b><small>${c} ${pl(c,'людина любить','людини люблять','людей люблять')}${inMenu?' · вже в меню':''}</small></span></label>`;
 function pollSheet(dn,ed){const day=ed?ED:D(dn),cur=day.poll?.opts,{c,all,planned,top}=pollSuggest(dn),sel=cur||top;
@@ -473,7 +495,7 @@ let ob={},OBOPEN=false;
 const OBP={who:1,ride:2,food:3,room:4,done:5};
 const rch=(n,opts,v,idx)=>`<div class="ch">${opts.map((o,i)=>{const val=idx?i:o;return `<label><input type="radio" name="o-${n}" value="${esc(val)}" ${v!==undefined&&v!==''&&String(v)===String(val)?'checked':''}><span>${esc(o)}</span></label>`}).join('')}</div>`;
 const oget=n=>document.querySelector(`#ob input[name="o-${n}"]:checked`)?.value;
-function obTop(){const i=OBP[ob.step]||0,tot=on('rooms')?4:3;if(!i)return '';return `<div class="obtop">${i<5&&(DEMO||i>1)?'<button class="obback" data-a="obBack" aria-label="Назад">←</button>':'<span></span>'}<div class="steps">${Array.from({length:tot},(_,k)=>`<i class="${k+1<=i?'on':''}"></i>`).join('')}</div><span class="obn">${i<5?i+' з '+tot:''}</span></div>`}
+function obTop(){const i=OBP[ob.step]||0,tot=on('rooms')?4:3;if(!i)return '';return `<div class="obtop">${i<5&&(DEMO||i>1)?`<button class="obback" data-a="obBack" aria-label="Назад">${BACKI}</button>`:'<span></span>'}<div class="steps">${Array.from({length:tot},(_,k)=>`<i class="${k+1<=i?'on':''}"></i>`).join('')}</div><span class="obn">${i<5?i+' з '+tot:''}</span></div>`}
 const obErr=t=>`<p class="oberr" id="oberr">${t||''}</p>`;
 function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.className='ob';o.id='ob';$('app').append(o)}OBOPEN=true;
  const st=ob.step,nx=(l,v)=>`<div class="obfoot"><p class="oberr" id="oberr"></p><button class="btn wide" data-a="obNext" data-v="${v}">${l}</button></div>`;let h='';
@@ -483,12 +505,12 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn g" data-a="obGo" data-v="google"><b style="color:#4285f4">G</b> Увійти через Google</button><button class="btn ghost" data-a="obGo" data-v="mail">Увійти через імейл</button></div>
   ${DEMO?'<p class="note" style="text-align:center;margin-top:16px">Демо-режим: нічого нікуди не надсилається</p>':''}`}
  if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo.png" alt="Покатоси від Вадоса" width="76" height="76"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Ти увійшов як ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і відкрий його.</p><div class="btns"><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
- if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">←</button></div><h2>Перевір пошту 📬</h2><p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`;
- if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">←</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
+ if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2><p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`;
+ if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">${BACKI}</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
   <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}`;
- if(st==='code')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">←</button></div><h2>Введи код</h2><p class="note">Ми надіслали 4 цифри на ${esc(ob.email)}. У тесті підійде будь-який код.</p>
+ if(st==='code')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Введи код</h2><p class="note">Ми надіслали 4 цифри на ${esc(ob.email)}. У тесті підійде будь-який код.</p>
   <input class="in code" id="o-code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••">${nx('Увійти','code')}`;
- if(st==='who'){const cur=ob.ava||freeAv();h=`${obTop()}<h2>Як тебе звати в групі?</h2><p class="note">Так тебе бачитимуть інші</p>
+ if(st==='who'){const cur=ob.ava||freeAv();h=`${obTop()}<h2>Як тебе звати в групі?</h2>
   <label class="f"><span>Ім’я або нік</span><input class="in" id="o-name" maxlength="20" placeholder="Наприклад, Оля" value="${esc(ob.name||'')}"></label>
   <div class="f"><span>Обери свою тваринку</span>${avPick(cur,'oava',me())}</div>${nx('Далі','who')}`}
  if(st==='ride'){const s=ob.s||{};h=`${obTop()}<h2>Як катаєш?</h2><p class="note">Щоб підібрати курорти, прокат та інструктора</p>
@@ -500,7 +522,7 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <div class="f"><span>Харчування</span>${rch('food',['Їм усе','Вегетаріанське','Веган','Інше'],s.food)}</div>
   <label class="f"><span>Алергії, непереносимості</span><input class="in" id="o-allergy" value="${esc(s.allergy||'')}" placeholder="Якщо нема — пропусти"></label>
   ${multi('brk','Що любиш на сніданок?',BRK,s.brk)}${multi('din','Які вечері хочеш удома?',DIN,s.din)}<p class="note" style="margin-top:6px">З найпопулярніших вечер потім і голосуватимемо</p>
-  <div class="f"><span>Підеш у сауну?</span>${rch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>${nx(on('rooms')?'Далі':'Завершити','food')}`}
+  <div class="f"><span>Підеш у сауну?</span><small class="note" style="margin:0">Не голі, в купальниках 😅</small>${rch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>${nx(on('rooms')?'Далі':'Завершити','food')}`}
  if(st==='room')h=`${obTop()}<h2>Де житимеш?</h2><p class="note">Обери кімнату з вільним місцем. Потім можна змінити на вкладці «Хата».</p>
   <div class="obrooms">${S.rooms.map((r,i)=>{const fr=r.cap-r.ppl.length;return `<button class="obroom" data-a="obRoom" data-v="${i}" aria-pressed="${ob.room===i}" ${fr>0?'':'disabled'}><span class="rn"><b>${esc(r.n)}</b>${r.sh?'<em class="shw">з душовою</em>':''}</span><small>${esc(r.beds)}</small><span class="rp">${r.ppl.map(id=>`<i title="${esc(U(id).name)}">${U(id).ava}</i>`).join('')}${Array.from({length:Math.max(0,fr)},()=>'<i class="fs"></i>').join('')}</span><small>${fr>0?fr+' '+pl(fr,'вільне місце','вільні місця','вільних місць'):'Повна'}</small></button>`}).join('')}</div>
   <button class="btn ghost wide" style="margin-top:10px;border-style:dashed" data-a="obRoom" data-v="-1" aria-pressed="${ob.room===-1}">Вирішу пізніше</button>${nx('Завершити','room')}`;
@@ -527,6 +549,7 @@ function obSurvey(){const u=U(ob.uid||me());Object.assign(u.s,{lvl:ob.s.lvl,gear
 const A={
  addOpt:(n,t)=>{const f=t?.closest?.('.f')||document,i=f.querySelector('#add-'+n),v=i.value.trim();if(!v)return;const box=f.querySelector('#ch-'+n),ex=[...box.querySelectorAll('input')].find(x=>x.value.toLowerCase()===v.toLowerCase());if(ex)ex.checked=true;else box.insertAdjacentHTML('beforeend',mchip(n,v,true));i.value='';i.focus();liveSave(box);pop(box.lastElementChild?.querySelector('span'))},
  gsub:v=>{S.gsub=v;render();top0()},
+ goTaste:()=>{A.goFood();requestAnimationFrame(()=>{const v=$('view'),t=$('taste');if(t)v.scrollTo({top:v.scrollTop+t.getBoundingClientRect().top-v.getBoundingClientRect().top-16,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})})},
  goFood:()=>{S.tab='group';S.gsub='food';S.page=null;render();top0()},
  vote:v=>{const d=D(S.today+1);if(!d?.poll)return;d.poll.votes[me()]=v;render()},
  pollStart:()=>pollSheet(S.today+1,0),
@@ -598,6 +621,7 @@ const A={
   if(!S.inviteCode){const c=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');BE.put('invites',c,{at:Date.now()}).then(()=>{S.inviteCode=c;save();A.invite()}).catch(fail);return}
   $('inv').innerHTML=`<div class="card" style="margin:12px 0 0"><p style="margin:0 0 8px;overflow-wrap:anywhere;font-weight:700">${esc(invUrl(S.inviteCode))}</p><div class="btns"><button class="btn" data-a="copy">Копіювати</button><button class="btn ghost" data-a="invNew">Новий код</button></div><p class="note">Кинь у чат поїздки. Хто відкриє, увійде через Google чи імейл і пройде анкету. «Новий код» вимикає старе посилання.</p></div>`},
  invNew:()=>{const old=S.inviteCode;S.inviteCode=null;save();if(old)BE.del('invites',old).catch(fail);A.invite()},
+ promo:()=>{navigator.clipboard?.writeText(PROMO.code).then(()=>toast('Код скопійовано'),()=>toast('Код: '+PROMO.code))},
  copy:()=>{navigator.clipboard?.writeText(invUrl(S.inviteCode||'DEMO')).then(()=>toast('Скопійовано'),()=>toast('Не вдалось скопіювати'))},
  editDay:()=>{ED=JSON.parse(JSON.stringify(D(S.sel)));S.page={t:'day'};render();top0()},
  edCancel:()=>{ED=null;S.page=null;render()},
@@ -605,10 +629,9 @@ const A={
  edPre:v=>{edSync();const[t,l,k]=PRE[+v];ED.items.push(k?{t,l,k}:{t,l});render()},
  edDel:v=>{edSync();const[g,i]=v.split('.');ED[g].splice(+i,1);render()},
  edSave:()=>{edSync();const clean=a=>sortT(a.filter(x=>x.l.trim()).map(x=>({...x,l:x.l.trim()})));ED.items=clean(ED.items);ED.eve=clean(ED.eve);ED.title=ED.title.trim();if(ED.din==='__poll'){if(!ED.poll){const planned=S.days.filter(x=>x.d!==ED.d).map(x=>x.din).filter(Boolean),c=o=>S.users.filter(u=>(u.s.din||[]).includes(o)).length;ED.poll={opts:pool('din',DIN).filter(o=>!planned.includes(o)).sort((a,b)=>c(b)-c(a)).slice(0,3),votes:{}}}ED.din=''}else ED.poll=null;if(ED.din==='__none')ED.din=null;if(ED.dinX&&ED.dinX.trim()){ED.din=ED.dinX.trim();ED.poll=null}delete ED.dinX;ED.dinT=normT(ED.dinT);ED.note=ED.note.trim();S.days[S.days.findIndex(x=>x.d===ED.d)]=ED;ED=null;S.page=null;S.tab='today';render();top0();toast('День збережено')},
- map:(v,t)=>viewer(v||'assets/img/map.jpg',t?.dataset.t||'Мапа трас',200),
- zoom:v=>{const i=$('mimg');i.style.width=Math.min(500,Math.max(100,parseInt(i.style.width)+v*50))+'%'},
+ map:(v,t)=>viewer(v||'assets/img/valley.jpg',t?.dataset.t||'Мапа трас',200),
+ zoom:v=>{const i=$('mimg');i.style.width=Math.min(500,Math.max(innerWidth>=720?30:100,parseInt(i.style.width)+v*(innerWidth>=720?25:50)))+'%'},
  unmap:()=>$('viewer')?.remove(),
- pdf:v=>{const r=S.res[+v];toast(r.pdf?'Відкриваю PDF':'PDF цього курорту ще не додано')},
  lvl:v=>{const r=S.res[+v];r.lvl=(r.lvl+1)%5;render()},
  tagT:v=>{const p=v.split('.');const u=RI(p[0]+'.'+p[1]),t=p[2];u.tags=u.tags||[];u.tags=u.tags.includes(t)?u.tags.filter(x=>x!==t):[...u.tags,t];render()},
  photo:v=>viewer(GAL[+v][0],GAL[+v][1],100),
@@ -711,7 +734,9 @@ function hydrate(M){MODEL=M;const D0=defaults(),tm=M.trip?.main;SEEN=M.seen||{};
  Object.values(M.votes||{}).forEach(v=>{const d=S.days.find(x=>x.d===+v.d);if(d?.poll)d.poll.votes[v.uid]=v.dish});
  const rs=Object.entries(M.resorts||{});
  S.res=rs.length?rs.map(([id,r])=>({...r,id})).sort((a,b)=>(a.ord??0)-(b.ord??0)).map(({ord,...r})=>r):D0.res;
- S.users=Object.entries(M.members||{}).map(([id,m])=>{const p=M.private?.[id]||{};return{id,name:m.name,ava:m.ava,adm:m.adm||undefined,inv:m.inv||null,email:p.email||undefined,doc:p.doc||undefined,s:{...(m.s||{}),brk:p.brk||[],din:p.din||[]}}});
+ // База могла заповнитись ще зі старими посиланнями на мапи.
+ S.res.forEach(r=>{if(r.map?.includes(MAPOLD))r.map=D0.res.find(x=>x.id===r.id)?.map||r.map});
+ S.users=Object.entries(M.members||{}).map(([id,m])=>{const p=M.private?.[id]||{};return{id,name:m.name,ava:m.ava,adm:m.adm||undefined,inv:m.inv||null,email:p.email||undefined,doc:p.doc||undefined,s:{...(m.s||{}),brk:brkNew(p.brk),din:p.din||[]}}});
  S.book=Object.fromEntries(Object.entries(M.bookings||{}).map(([k,v])=>[k,v.uid]));
  S.avatars=M.avatars||{};
  P=extract()}
