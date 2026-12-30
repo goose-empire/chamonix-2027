@@ -125,7 +125,10 @@ if(!DEMO){const td=tripDay();S.today=td||20;if(td&&!S._selSet){S.sel=td;S.shDay=
 const save=()=>{try{const L={};LOCAL.forEach(k=>L[k]=S[k]);localStorage.setItem(LK,JSON.stringify(L))}catch(e){}persist()};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const isA=()=>DEMO?S.role==='admin':!!AUTH?.admin;
+// VIEW: адмін дивиться апку очима учасника. Права в базі не змінюються, після перезапуску вимикається.
+let VIEW=false;
+const isA=()=>DEMO?S.role==='admin':!!AUTH?.admin&&!VIEW;
+const EYE='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
 const me=()=>DEMO?(isA()?'u1':(S.uid&&S.users.some(u=>u.id===S.uid)?S.uid:'u2')):AUTH?.uid;
 const U=id=>S.users.find(u=>u.id===id)||{name:'?',ava:'❔',s:{}};
 const R=id=>S.res.find(r=>r.id===id);
@@ -311,7 +314,7 @@ function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow
  <section class="sec"><h2>Акаунт</h2><dl class="facts" style="margin:8px 0 0"><div><dt>Імейл</dt><dd>${esc((DEMO?u.email:AUTH?.email)||'—')} <button class="lnk" data-a="mailEdit">Змінити</button></dd></div></dl>
  <div class="btns"><button class="btn ghost" data-a="logout">Вийти</button></div></section>
  <section class="sec"><h2>Апка на головному екрані</h2><ol class="obhow"><li>iPhone: Safari → «Поділитися» → «На початковий екран»</li><li>Android: Chrome → ⋮ → «Додати на головний екран»</li></ol></section>
- <section class="sec"><p class="note">Покатоси від Вадоса${DEMO?' · демо-режим':''}</p><div class="btns">${isA()?'<button class="btn ghost" data-a="invite">Запросити людину</button>':''}${DEMO?'<button class="btn ghost" data-a="onboard">Показати реєстрацію</button>':''}</div><div id="inv"></div></section>`}
+ <section class="sec"><p class="note">Покатоси від Вадоса${DEMO?' · демо-режим':''}</p><div class="btns">${isA()?'<button class="btn ghost" data-a="invite">Запросити людину</button>':''}${DEMO?'<button class="btn ghost" data-a="onboard">Показати реєстрацію</button><button class="btn ghost" data-a="reset">Скинути демо-дані</button>':''}</div><div id="inv"></div></section>`}
 function vHouse(){const h=S.house,ad=isA(),cap=S.rooms.reduce((a,r)=>a+r.cap,0),placed=S.rooms.flatMap(r=>r.ppl),un=S.users.filter(u=>!placed.includes(u.id));
  return `<section class="sec" style="margin-top:18px"><h2>Хата</h2><p>Servoz · 4 спальні · 2 ванні</p></section>
  <div class="gal" id="gal">${GAL.map(([f,c],i)=>`<figure><button data-a="photo" data-v="${i}"><img src="${f}" alt="${esc(c)}" loading="lazy"></button><figcaption>${esc(c)}</figcaption></figure>`).join('')}</div>
@@ -380,8 +383,7 @@ function vGroup(){if(S.gsub==='food')return vFood();const us=S.users,c=f=>us.fil
 let RPEND=false;
 function busyView(){const a=document.activeElement;return !!(a&&$('view')?.contains(a)&&(a.matches('input,textarea,select')||a.isContentEditable))}
 function renderSoft(){if(busyView()||S.page?.t==='day'){RPEND=true;return}render()}
-function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='shower'}$('adm').hidden=!isA();$('role').hidden=!DEMO;
- if(DEMO)$('role').innerHTML=`<button class="rst" data-a="reset" aria-label="Скинути демо-дані" title="Скинути демо-дані">↺</button><span>Прототип: дивлюсь як</span><div class="sg"><button data-a="role" data-v="admin" aria-pressed="${isA()}">Адмін</button><button data-a="role" data-v="user" aria-pressed="${!isA()}">Учасник</button></div>`;
+function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='shower'}$('adm').hidden=!isA();{const v=$('vw'),off=isA();v.hidden=!off&&!DEMO&&!AUTH?.admin;v.className='vw'+(off?'':' on');v.setAttribute('aria-label',off?'Дивитись як учасник':'Назад в адмін');v.innerHTML=EYE+`<span>${off?'Як учасник':'В адмін'}</span>`}
  {const al=S.alert,rd=al&&(al.read||[]).includes(me());
  $('alert').innerHTML=al?`<button class="alert ${rd?'':'unread'}" role="status" data-a="alertRead"><span class="ai">${WARN}</span><div>${esc(al.text)}<small>Від адміна · ${esc(al.at)}${isA()?` · прочитали ${(al.read||[]).filter(id=>id!==me()).length} з ${S.users.length-1}`:''}</small></div><em>${rd?SEENI:'Прочитав'}</em></button>`:'';
  if(al&&!rd&&buzzed!==al.id+me()){buzzed=al.id+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
@@ -597,7 +599,7 @@ const A={
  featWarnNo:()=>{featWarn=null;paintFeats()},
  openFeat:f=>{if(f==='checkin'){ciForm(me());return}const tab=FD(f)[4];if(f==='poll'){S.gsub='food'}if(f==='shower')S.hsub='shower';if(f==='rooms')S.hsub='house';S.tab=tab;S.page=null;render();top0()},
  tab:v=>{S.tab=v;S.page=null;ED=null;render();top0()},
- role:v=>{S.role=v;ED=null;if(S.page?.t==='day')S.page=null;closeSheet();render();toast(v==='admin'?'Дивишся як адмін (Вадос)':'Дивишся як учасник ('+U(me()).name+')')},
+ view:()=>{if(DEMO)S.role=isA()?'user':'admin';else if(AUTH?.admin)VIEW=!VIEW;else return;ED=null;if(S.page?.t==='day')S.page=null;closeSheet();render()},
  sel:v=>{S.sel=+v;render()},
  shDay:v=>{S.shDay=+v;render()},
  ses:v=>{S.shSes=v;render()},
@@ -699,7 +701,7 @@ wrap('gsub',()=>pop(q('.seg [aria-pressed=true]')));
 wrap('ses',()=>pop(q('.seg [aria-pressed=true]')));
 wrap('edSave',()=>{stagger();burst(q('.dayhead h2'),{n:12,chars:['✦','●'],colors:['#5aa7e8','#ff6a3d','#2e9e4f'],size:11,spread:70})});
 wrap('tab',v=>pop(q(`.tabs [data-v="${v}"] svg`),'bump'));
-wrap('role',()=>pop(q('.role [aria-pressed=true]')));
+wrap('view',()=>pop($('vw')));
 document.addEventListener('change',e=>{const t=e.target;if(t.dataset?.pref){S.prefs=S.prefs||{};S.prefs[t.dataset.pref]=t.checked;save();toast(t.checked?'Увімкнено':'Вимкнено');return}if(t.dataset?.feat){const f=t.dataset.feat;if(!t.checked&&featUse(f)){t.checked=true;featWarn=f;paintFeats();return}A.featSet(f,t.checked);return}
  if(t.dataset?.link){const k=t.dataset.link,L=LINKS.find(x=>x[0]===k),v=t.value.trim(),m=$('lm-'+k);if(!v){S[k]='';save();m.textContent='Поки не додано — учасники кнопку не бачать';m.className='lmsg';render();return}if(!L[2].test(v)){m.textContent=L[4];m.className='lmsg bad';pop(m);return}S[k]=v;save();m.textContent='✓ Збережено';m.className='lmsg ok';pop(m);render();return}if(t.matches('.ch input,.avs input')&&t.checked)pop(t.nextElementSibling);if(t.matches('[data-live] .ch input'))liveSave(t)});
 let prs=null;

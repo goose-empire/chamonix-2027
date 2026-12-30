@@ -4,7 +4,7 @@ const VERSION = 'chamonix-2027-v9';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/config.js', 'js/backend-firebase.js', 'js/backend-demo.js',
-  'assets/img/logo.png', 'assets/img/hero.jpg', 'assets/img/valley.jpg',
+  'assets/img/logo.png', 'assets/img/cover.jpg', 'assets/img/cover-wide.jpg', 'assets/img/valley.jpg',
   'assets/fonts/martian-mono-cyrillic-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-standard-normal.woff2',
   'assets/fonts/martian-mono-latin-ext-standard-normal.woff2'
