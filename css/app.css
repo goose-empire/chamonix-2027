@@ -181,6 +181,8 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .links b{display:block;font-stretch:100%}
 .links span{color:var(--mut);font-size:13px}
 .links i{font-style:normal;color:var(--st);font-weight:800;font-size:18px}
+.links.pics a{flex-wrap:wrap;overflow:hidden}
+.links.pics img{flex:0 0 calc(100% + 28px);margin:-12px -14px 2px;height:180px;object-fit:cover}
 .rate{position:absolute;top:12px;right:12px;background:rgba(20,36,58,.85);color:#fff;border-radius:8px;padding:4px 8px;font-size:12px;font-weight:700;z-index:1}
 .hx{margin:14px 16px 0}
 .hx p{margin:0}

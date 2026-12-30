@@ -6,10 +6,20 @@ let BE = null, AUTH = null, READY = false, SEEN = {}, P = null, MODEL = null;
 
 const K='chamonix-proto-v16';
 const AV=['🪿','🦊','🐧','🐼','🦉','🐨','🐺','🦌','🐰','🐯','🦁','🐸','🦔','🦦','🐙'];
-const EM={'Омлет':'🍳','Яєчня з беконом':'🥓','Сирники':'🧀','Вівсянка':'🥣','Гранола з йогуртом':'🥛','Тости з авокадо':'🥑','Круасан і кава':'🥐','Млинці':'🥞','Бутерброди':'🥪','Фрукти':'🍎','Раклет':'🫕','Паста з песто і капрезе':'🍝','Паста з вершками й грибами':'🍄','Чилі сін карне з рисом':'🌶️','Стир-фрай з тофу і рисом':'🥦','Печена картопля з білими сосисками':'🥔','Вареники з картоплею і грибами':'🥟','Фламкухен':'🍕','Борщ із пампушками':'🍲'};
+const EM={'Інгліш брекфаст':'🥓','Тости з сиром і шинкою':'🥪','Тости з авокадо':'🥑','Тости з хумусом':'🧆','Тости з джемом або Nutella':'🍯','Мюслі з йогуртом':'🥣','Овочі й фрукти':'🍅','Омлет':'🍳','Сирники':'🥞','Млинці':'🥞','Вівсянка':'🥛','Круасан і кава':'🥐','Раклет':'🫕','Паста з песто і капрезе':'🍝','Паста з вершками й грибами':'🍄','Чилі сін карне з рисом':'🌶️','Стир-фрай з тофу і рисом':'🥦','Печена картопля з білими сосисками':'🥔','Вареники з картоплею і грибами':'🥟','Фламкухен':'🍕','Борщ із пампушками':'🍲'};
 const emo=x=>EM[x]||'🍽️';
 const dinL=x=>x.poll?(sees('poll')?'🗳 Голосуємо за страву':'🍽️ Страву оберемо разом'):x.din?emo(x.din)+' '+x.din:'🍷 В місті';const dish=x=>emo(x)+' '+x;
-const BRK=['Омлет','Яєчня з беконом','Сирники','Вівсянка','Гранола з йогуртом','Тости з авокадо','Круасан і кава','Млинці','Бутерброди','Фрукти'];
+// Перші сім — з того, що купували на сніданки минулого разу.
+const BRK=['Інгліш брекфаст','Тости з сиром і шинкою','Тости з авокадо','Тости з хумусом','Тости з джемом або Nutella','Мюслі з йогуртом','Овочі й фрукти','Омлет','Сирники','Млинці','Вівсянка','Круасан і кава'];
+// Старі назви сніданків: хто вже вибрав, той не втрачає вибір.
+const BRKOLD={'Яєчня з беконом':'Інгліш брекфаст','Бутерброди':'Тости з сиром і шинкою','Гранола з йогуртом':'Мюслі з йогуртом','Фрукти':'Овочі й фрукти'};
+const brkNew=a=>[...new Set((a||[]).map(x=>BRKOLD[x]||x))];
+// Мапи курортів у PDF і СПА живуть у коді, а не в базі.
+const PDFB='assets/pdf/';
+const PDFS={bt:'balme.pdf',bf:'brevent-flegere.pdf',gm:'grands-montets.pdf'};
+const pdfOf=r=>r.pdf||(PDFS[r.id]?PDFB+PDFS[r.id]:'');
+const MAPOLD='domaineschamonix.montblancnaturalresort.com/en/access-and-maps/';
+const SPA=[{n:'Deep Nature Chamonix',u:'https://www.deepnatureresorts.com/chamonix/reserver/spa',img:'https://en.chamonix.com/sites/default/files/styles/teaser_small/public/sit/images/5826096/35577679.jpg?h=199d8c1f&itok=JUEDzMaz'}];
 const DIN=['Раклет','Паста з песто і капрезе','Паста з вершками й грибами','Чилі сін карне з рисом','Стир-фрай з тофу і рисом','Печена картопля з білими сосисками','Вареники з картоплею і грибами','Фламкухен','Борщ із пампушками'];
 const LV=['Перший раз','Зелені й сині','Впевнено червоні','Чорні й офпіст'];
 const WD=['Сб','Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
@@ -25,14 +35,14 @@ function seed(){return{v:16,hsub:'house',theme:'system',prefs:{vib:true,shRem:tr
 alert:{id:1,text:'Збір коло бусика о 16:30 біля Le Tour',at:'сьогодні, 12:10',read:['u1','u3','u5']},
 baths:['Ванна','Душова'],
 users:[{id:'u1',adm:true,email:'vados@gmail.com',name:'Вадос',ava:'🪿',s:sv(3,'Лижі','Своє','Ні','Так','Їм усе','',['Омлет','Круасан і кава'],['Чилі сін карне з рисом','Фламкухен','Борщ із пампушками'])},
-{id:'u2',email:'olya@gmail.com',name:'Оля',ava:'🦊',s:sv(1,'Борд','Потрібен','Подумаю','Так','Вегетаріанське','Горіхи',['Гранола з йогуртом','Фрукти'],['Паста з песто і капрезе','Стир-фрай з тофу і рисом','Вареники з картоплею і грибами'])},
-{id:'u3',name:'Макс',ava:'🐧',s:sv(2,'Лижі','Своє','Ні','Подумаю','Їм усе','',['Яєчня з беконом'],['Печена картопля з білими сосисками','Чилі сін карне з рисом'])},
-{id:'u4',name:'Іра',ava:'🐼',s:sv(0,'Лижі','Потрібен','Так','Так','Їм усе','Лактоза',['Вівсянка','Фрукти'],['Стир-фрай з тофу і рисом','Борщ із пампушками'])},
+{id:'u2',email:'olya@gmail.com',name:'Оля',ava:'🦊',s:sv(1,'Борд','Потрібен','Подумаю','Так','Вегетаріанське','Горіхи',['Мюслі з йогуртом','Овочі й фрукти'],['Паста з песто і капрезе','Стир-фрай з тофу і рисом','Вареники з картоплею і грибами'])},
+{id:'u3',name:'Макс',ava:'🐧',s:sv(2,'Лижі','Своє','Ні','Подумаю','Їм усе','',['Інгліш брекфаст'],['Печена картопля з білими сосисками','Чилі сін карне з рисом'])},
+{id:'u4',name:'Іра',ava:'🐼',s:sv(0,'Лижі','Потрібен','Так','Так','Їм усе','Лактоза',['Вівсянка','Овочі й фрукти'],['Стир-фрай з тофу і рисом','Борщ із пампушками'])},
 {id:'u5',name:'Тарас',ava:'🦉',s:sv(3,'Борд','Своє','Ні','Ні','Їм усе','',['Круасан і кава'],['Фламкухен','Чилі сін карне з рисом','Паста з вершками й грибами'])},
 {id:'u6',name:'Соня',ava:'🐨',s:sv(2,'Лижі','Потрібен','Ні','Так','Їм усе','',['Сирники','Млинці'],['Вареники з картоплею і грибами','Борщ із пампушками','Паста з песто і капрезе'])},
 {id:'u7',name:'Дмитро',ava:'🐺',s:sv(2,'Борд','Своє','Ні','Так','Їм усе','',[],['Печена картопля з білими сосисками','Фламкухен'])},
 {id:'u8',name:'Катя',ava:'🦌',s:sv(1,'Лижі','Потрібен','Подумаю','Подумаю','Вегетаріанське','',['Тости з авокадо'],['Паста з песто і капрезе','Вареники з картоплею і грибами','Шакшука'])},
-{id:'u9',name:'Богдан',ava:'🐯',s:sv(2,'Борд','Потрібен','Ні','Так','Їм усе','',['Бутерброди','Яєчня з беконом'],['Чилі сін карне з рисом','Борщ із пампушками'])}],
+{id:'u9',name:'Богдан',ava:'🐯',s:sv(2,'Борд','Потрібен','Ні','Так','Їм усе','',['Тости з сиром і шинкою','Інгліш брекфаст'],['Чилі сін карне з рисом','Борщ із пампушками'])}],
 rooms:[{n:'Спальня 1',beds:'Ліжко queen size',cap:2,sh:false,ppl:['u1','u6']},{n:'Спальня 2',beds:'Два односпальні ліжка',cap:2,sh:false,ppl:['u3','u7']},{n:'Спальня 3',beds:'Двоспальне ліжко',cap:2,sh:true,ppl:['u2','u8']},{n:'Спальня 4',beds:'Двоспальне на антресолі й односпальне розкладне внизу',cap:3,sh:false,ppl:['u4','u5']}],
 days:[{d:20,res:'',title:'Приліт і заселення',note:'',items:[{t:'18:00',l:'Збір в аеропорту Женеви'},{t:'18:15',l:'Їдемо в Шамоні, близько години'},{t:'19:30',l:'Заселення в шале'}],dinT:'20:30',din:'Вареники з картоплею і грибами',eve:[]},
 {d:21,res:'bt',title:'',note:'',items:ski(),dinT:'19:30',din:'Раклет',eve:[]},
@@ -94,8 +104,7 @@ res:[{id:'bt',name:'Le Tour — Balme — Vallorcine',short:'Balme',lvl:2,alt:'1
  {n:'Lou Caboëns',t:'Біля верхньої станції Grand Massif Express у Samoëns 1600, є вегетаріанське.',url:'https://www.google.com/maps/search/?api=1&query=Lou%20Cabo%C3%ABns%20Samo%C3%ABns'}]}],
 info:{tips:['Курорти долини не з’єднані між собою, крім Brévent і Flégère: між ними канатка.','Новачкам: Le Tour — Balme, частково Brévent — Flégère.','Не для новачків: Grands Montets.','Сюди їдуть не лише за трасами: таких видів, як у Шамоні, більше ніде в Альпах.'],
  rentNote:'Ціни 2025 року за 3 дні. Онлайн зазвичай дешевше.',
- rent:[{n:'Intersport',p:'72–86 €',u:'https://www.intersport-rent.fr/en/booking/2025-02-20/2025-02-22/1087?partenaire=6'},{n:'ekosport',p:'81–96 €',u:'https://www.ekosport-rent.com/en/rent'},{n:'Battendier Sports',p:'88,80–97,60 €',u:'https://battendier-sports.notresphere.com/en-gb/rental-gear'},{n:'Le Prieuré Skishop',p:'92–110 €',u:'https://www.chamonix-le-prieure-ski-rental.com/'}],
- spa:[{n:'Deep Nature Chamonix',p:'37 € · 2 год',u:'https://www.deepnatureresorts.com/chamonix/reserver/spa'},{n:'Thermes de Saint-Gervais',p:'48 € · до 22:00',u:'https://spa.thermes-saint-gervais.com/en/'}]},
+ rent:[{n:'Intersport',p:'72–86 €',u:'https://www.intersport-rent.fr/en/booking/2025-02-20/2025-02-22/1087?partenaire=6'},{n:'ekosport',p:'81–96 €',u:'https://www.ekosport-rent.com/en/rent'},{n:'Battendier Sports',p:'88,80–97,60 €',u:'https://battendier-sports.notresphere.com/en-gb/rental-gear'},{n:'Le Prieuré Skishop',p:'92–110 €',u:'https://www.chamonix-le-prieure-ski-rental.com/'}]},
 house:{addr:'Servoz, точну адресу надішлю ближче до поїздки',wifi:'Безкоштовний, пароль скажу на місці',in:'Сб 20 лют, після 16:00 (ми приїдемо близько 19:30)',out:'Сб 27 лют, до 10:00',washer:'У хаті є пральна машина і сушарка.'},
 wash:[['Термобілизна','Делікатне','Délicat','30°','800'],['Мериноса','Вовна','Laine','30°','600'],['Куртка й штани','Спорт','Sport / Synthétique','30°','600'],['Шкарпетки, бафи','Синтетика','Synthétique','40°','800']],
 book:{'21-m-0-0':'u3','21-m-0-1':'u6','21-m-0-3':'u1','21-m-0-5':'u4','21-m-1-0':'u2','21-m-1-2':'u5','21-m-1-4':'u7','21-m-1-6':'u8','21-e-0-1':'u2','21-e-0-2':'u5','21-e-1-0':'u4','21-e-1-3':'u6','22-m-0-2':'u1','22-m-1-1':'u2','22-e-0-0':'u7','23-m-1-2':'u3'}}}
@@ -223,7 +232,7 @@ function assignSheet(k){const[d,s,b,i]=k.split('-'),cur=S.book[k];
  <div class="btns">${cur?`<button class="btn ghost" data-a="assign" data-v="${k}|">Звільнити слот</button>`:''}<button class="btn ghost" data-a="close">Скасувати</button></div>`)}
 
 const GAL=[['assets/img/h-outside.jpg','Шале ззовні'],['assets/img/h-yard.jpg','Вхід і подвір’я'],['assets/img/h-living.jpg','Вітальня з підвісним каміном'],['assets/img/h-lounge.jpg','Вітальня'],['assets/img/h-kitchen.jpg','Кухня'],['assets/img/h-bed1.jpg','Спальня під дахом'],['assets/img/h-bed2.jpg','Спальня'],['assets/img/h-kids.jpg','Кімната з двома ліжками'],['assets/img/h-bath.jpg','Ванна кімната'],['assets/img/h-shower.jpg','Душова']];
-const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener"><div><b>${esc(x.n)}</b><span>${esc(x.p)}</span></div><i>↗</i></a></li>`;
+const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${esc(x.n)}</b>${x.p?`<span>${esc(x.p)}</span>`:''}</div><i>↗</i></a></li>`;
 
 function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
  <button class="map" data-a="map" data-v="assets/img/map.jpg" data-t="Мапа долини"><img src="assets/img/map.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
@@ -231,7 +240,7 @@ function vResList(){const I=S.info;return `<section class="sec" style="margin-to
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
  <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
  <section class="sec"><h2>Прокат</h2><p>${esc(I.rentNote)}</p><ul class="links">${I.rent.map(lnk).join('')}</ul></section>
- <section class="sec"><h2>СПА</h2><p>Ціни 2025 року, на людину</p><ul class="links">${I.spa.map(lnk).join('')}</ul></section>`}
+ <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
 
 function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x=>x.res===r.id),ad=isA();
  const has=(u,t)=>(u.tags||[]).includes(t);
@@ -245,7 +254,7 @@ function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x
  <div class="rhero" style="background-image:url(${img0})"><h2>${esc(r.name)}</h2></div>
  <div class="f4"><div><span>Висота</span>${E('b',`res.${ri}.alt`,r.alt)}</div><div><span>Рівень</span><b class="stars" ${ad?`data-a="lvl" data-v="${ri}" role="button" tabindex="0" style="cursor:pointer"`:''}>${stars(r.lvl)||'—'}</b></div>
  <div><span>Кількість трас</span>${E('b',`res.${ri}.cnt`,r.cnt)}</div><div><span>Їдемо</span><b>${(sees('sched')?when:[]).map(x=>`<button class="lnk" data-a="toDay" data-v="${x.d}">${wd(x.d)} ${x.d}</button>`).join('')||'—'}</b></div></div>
- <div class="btns" style="margin:12px 16px 0"><button class="btn" data-a="pdf" data-v="${ri}">PDF курорту</button>${r.map?`<a class="btn ghost" href="${esc(r.map)}" target="_blank" rel="noopener">Інтерактивна мапа ↗</a>`:''}</div>
+ <div class="btns" style="margin:12px 16px 0">${pdfOf(r)?`<a class="btn" href="${esc(pdfOf(r))}" target="_blank" rel="noopener">PDF курорту</a>`:''}${r.map?`<a class="btn ghost" href="${esc(r.map)}" target="_blank" rel="noopener">Інтерактивна мапа ↗</a>`:''}</div>
  <div class="thumbs">${(r.imgs.length?r.imgs:['assets/img/map.jpg']).map((im,i,a)=>`<button data-a="map" data-v="${im}" data-t="${esc(r.short)}: мапа"><img src="${im}" alt="Мапа трас ${esc(r.short)}"><span>${a.length>1?'Мапа '+(i+1):'Мапа трас на весь екран'}</span></button>`).join('')}</div>
  <div class="rbody">${E('p',`res.${ri}.text`,r.text)}${r.price?`<p class="note">Скіпас: ${esc(r.price)}</p>`:''}</div>
  ${r.demo?'<p class="demo">Контент цього курорту — демо, заміниш своїм.</p>':''}
@@ -255,7 +264,7 @@ function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x
  ${grp(must.length||beg.length?'Інші траси':'Траси','var(--mut)',rest)}
  ${ad?`<div class="pad" style="margin-top:12px"><button class="btn ghost wide" data-a="addRun" data-v="${ri}">+ Додати трасу</button></div>`:''}
  ${r.food.length||ad?`<section class="grp"><h3>Де поїсти й випити</h3>${r.food.map((f,fi)=>`<div class="food">${FORK}<div>${E('b',`res.${ri}.food.${fi}.n`,f.n)}${E('p',`res.${ri}.food.${fi}.t`,f.t)}${f.url?`<a href="${esc(f.url)}" target="_blank" rel="noopener">На мапі ↗</a>`:''}</div></div>`).join('')}${ad?`<div class="btns"><button class="btn ghost" data-a="addFood" data-v="${ri}">+ Місце</button></div>`:''}</section>`:''}
- ${ad?`<section class="grp"><h3>Посилання (адмін)</h3><label class="f"><span>Інтерактивна мапа</span><input class="in" id="r-map" type="url" value="${esc(r.map)}" placeholder="https://…"></label><div class="btns"><button class="btn" data-a="resLink" data-v="${ri}">Зберегти</button></div><p class="note">PDF курорту додамо, коли скинеш файли.</p></section>`:''}`}
+ ${ad?`<section class="grp"><h3>Посилання (адмін)</h3><label class="f"><span>Інтерактивна мапа</span><input class="in" id="r-map" type="url" value="${esc(r.map)}" placeholder="https://…"></label><div class="btns"><button class="btn" data-a="resLink" data-v="${ri}">Зберегти</button></div>${pdfOf(r)?'':'<p class="note">PDF курорту додамо, коли скинеш файл.</p>'}</section>`:''}`}
 
 function roomsHTML(){const ad=isA(),cap=S.rooms.reduce((a,r)=>a+r.cap,0),placed=S.rooms.flatMap(r=>r.ppl),un=S.users.filter(u=>!placed.includes(u.id));return `<section class="sec"><h2>Спальні</h2><p>${placed.length} з ${S.users.length} людей розселено · ${cap} спальних місць</p></section>
  ${S.rooms.map((r,i)=>{const mine=r.ppl.includes(me());return `<article class="room ${mine?'me':''}"><div class="rh"><div>${E('b',`rooms.${i}.n`,r.n)}${E('span',`rooms.${i}.beds`,r.beds,'rb')}</div>${r.sh?`<em class="shw">з душовою</em>`:''}</div>
@@ -300,7 +309,7 @@ function survey(s){const ch=(n,opts,v)=>`<div class="ch">${opts.map((o,i)=>{cons
  <div class="f"><span>Лижі чи борд</span>${ch('gear',['Лижі','Борд'],s.gear)}</div>
  <div class="f"><span>Прокат спорядження (+150 €)</span>${ch('rent',['Потрібен','Своє'],s.rent)}</div>
  <div class="f"><span>Потрібен інструктор?</span>${ch('instr',['Так','Ні','Подумаю'],s.instr)}</div>
- <div class="f"><span>Підеш у сауну?</span>${ch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>
+ <div class="f"><span>Підеш у сауну?</span><small class="note" style="margin:0">Не голі, в купальниках 😅</small>${ch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>
  <div class="f"><span>Харчування</span>${ch('food',['Їм усе','Вегетаріанське','Веган','Інше'],s.food)}</div>
  <label class="f"><span>Алергії, непереносимості</span><input class="in" id="s-allergy" value="${esc(s.allergy)}" placeholder="Наприклад, горіхи"></label>
  `}
@@ -488,7 +497,7 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}`;
  if(st==='code')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">←</button></div><h2>Введи код</h2><p class="note">Ми надіслали 4 цифри на ${esc(ob.email)}. У тесті підійде будь-який код.</p>
   <input class="in code" id="o-code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••">${nx('Увійти','code')}`;
- if(st==='who'){const cur=ob.ava||freeAv();h=`${obTop()}<h2>Як тебе звати в групі?</h2><p class="note">Так тебе бачитимуть інші</p>
+ if(st==='who'){const cur=ob.ava||freeAv();h=`${obTop()}<h2>Як тебе звати в групі?</h2>
   <label class="f"><span>Ім’я або нік</span><input class="in" id="o-name" maxlength="20" placeholder="Наприклад, Оля" value="${esc(ob.name||'')}"></label>
   <div class="f"><span>Обери свою тваринку</span>${avPick(cur,'oava',me())}</div>${nx('Далі','who')}`}
  if(st==='ride'){const s=ob.s||{};h=`${obTop()}<h2>Як катаєш?</h2><p class="note">Щоб підібрати курорти, прокат та інструктора</p>
@@ -500,7 +509,7 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <div class="f"><span>Харчування</span>${rch('food',['Їм усе','Вегетаріанське','Веган','Інше'],s.food)}</div>
   <label class="f"><span>Алергії, непереносимості</span><input class="in" id="o-allergy" value="${esc(s.allergy||'')}" placeholder="Якщо нема — пропусти"></label>
   ${multi('brk','Що любиш на сніданок?',BRK,s.brk)}${multi('din','Які вечері хочеш удома?',DIN,s.din)}<p class="note" style="margin-top:6px">З найпопулярніших вечер потім і голосуватимемо</p>
-  <div class="f"><span>Підеш у сауну?</span>${rch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>${nx(on('rooms')?'Далі':'Завершити','food')}`}
+  <div class="f"><span>Підеш у сауну?</span><small class="note" style="margin:0">Не голі, в купальниках 😅</small>${rch('sauna',['Так','Ні','Подумаю'],s.sauna)}</div>${nx(on('rooms')?'Далі':'Завершити','food')}`}
  if(st==='room')h=`${obTop()}<h2>Де житимеш?</h2><p class="note">Обери кімнату з вільним місцем. Потім можна змінити на вкладці «Хата».</p>
   <div class="obrooms">${S.rooms.map((r,i)=>{const fr=r.cap-r.ppl.length;return `<button class="obroom" data-a="obRoom" data-v="${i}" aria-pressed="${ob.room===i}" ${fr>0?'':'disabled'}><span class="rn"><b>${esc(r.n)}</b>${r.sh?'<em class="shw">з душовою</em>':''}</span><small>${esc(r.beds)}</small><span class="rp">${r.ppl.map(id=>`<i title="${esc(U(id).name)}">${U(id).ava}</i>`).join('')}${Array.from({length:Math.max(0,fr)},()=>'<i class="fs"></i>').join('')}</span><small>${fr>0?fr+' '+pl(fr,'вільне місце','вільні місця','вільних місць'):'Повна'}</small></button>`}).join('')}</div>
   <button class="btn ghost wide" style="margin-top:10px;border-style:dashed" data-a="obRoom" data-v="-1" aria-pressed="${ob.room===-1}">Вирішу пізніше</button>${nx('Завершити','room')}`;
@@ -608,7 +617,6 @@ const A={
  map:(v,t)=>viewer(v||'assets/img/map.jpg',t?.dataset.t||'Мапа трас',200),
  zoom:v=>{const i=$('mimg');i.style.width=Math.min(500,Math.max(100,parseInt(i.style.width)+v*50))+'%'},
  unmap:()=>$('viewer')?.remove(),
- pdf:v=>{const r=S.res[+v];toast(r.pdf?'Відкриваю PDF':'PDF цього курорту ще не додано')},
  lvl:v=>{const r=S.res[+v];r.lvl=(r.lvl+1)%5;render()},
  tagT:v=>{const p=v.split('.');const u=RI(p[0]+'.'+p[1]),t=p[2];u.tags=u.tags||[];u.tags=u.tags.includes(t)?u.tags.filter(x=>x!==t):[...u.tags,t];render()},
  photo:v=>viewer(GAL[+v][0],GAL[+v][1],100),
@@ -711,7 +719,9 @@ function hydrate(M){MODEL=M;const D0=defaults(),tm=M.trip?.main;SEEN=M.seen||{};
  Object.values(M.votes||{}).forEach(v=>{const d=S.days.find(x=>x.d===+v.d);if(d?.poll)d.poll.votes[v.uid]=v.dish});
  const rs=Object.entries(M.resorts||{});
  S.res=rs.length?rs.map(([id,r])=>({...r,id})).sort((a,b)=>(a.ord??0)-(b.ord??0)).map(({ord,...r})=>r):D0.res;
- S.users=Object.entries(M.members||{}).map(([id,m])=>{const p=M.private?.[id]||{};return{id,name:m.name,ava:m.ava,adm:m.adm||undefined,inv:m.inv||null,email:p.email||undefined,doc:p.doc||undefined,s:{...(m.s||{}),brk:p.brk||[],din:p.din||[]}}});
+ // База могла заповнитись ще зі старими посиланнями на мапи.
+ S.res.forEach(r=>{if(r.map?.includes(MAPOLD))r.map=D0.res.find(x=>x.id===r.id)?.map||r.map});
+ S.users=Object.entries(M.members||{}).map(([id,m])=>{const p=M.private?.[id]||{};return{id,name:m.name,ava:m.ava,adm:m.adm||undefined,inv:m.inv||null,email:p.email||undefined,doc:p.doc||undefined,s:{...(m.s||{}),brk:brkNew(p.brk),din:p.din||[]}}});
  S.book=Object.fromEntries(Object.entries(M.bookings||{}).map(([k,v])=>[k,v.uid]));
  S.avatars=M.avatars||{};
  P=extract()}
