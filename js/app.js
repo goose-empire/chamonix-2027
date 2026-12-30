@@ -19,6 +19,9 @@ const PDFB='assets/pdf/';
 const PDFS={bt:'balme.pdf',bf:'brevent-flegere.pdf',gm:'grands-montets.pdf'};
 const pdfOf=r=>r.pdf||(PDFS[r.id]?PDFB+PDFS[r.id]:'');
 const MAPOLD='domaineschamonix.montblancnaturalresort.com/en/access-and-maps/';
+// Прокат: у коді, а не в seed(), бо жива база вже заповнена старими цінами
+const RENTN='6 днів, 21–26 лютого, з черевиками. Онлайн-ціни на 30.12.2026.';
+const RENT=[{n:'Skiperf · Les Houches',p:'Лижі 125–185 € · борд 149 €',u:'https://www.location-ski-les-houches.com/'},{n:'Le Prieuré Skishop · Chamonix',p:'Лижі 128–208 € · борд 156–200 €',u:'https://www.chamonix-le-prieure-ski-rental.com/'},{n:'ekosport · Chamonix',p:'Лижі 130–212 € · борд 157–186 €',u:'https://www.ekosport-rent.com/en/ski-resort/france/haute-savoie/alpes/chamonix-423.html'},{n:'Battendier Sports · Les Houches',p:'Лижі 143–186 €',u:'https://www.notresphere.com/destination/les-houches/magasins/battendier-sports'},{n:'Intersport · Chamonix',u:'https://www.intersport-rent.fr/en/booking/2027-02-21/2027-02-26/1087?partenaire=6'}];
 const SPA=[{n:'Deep Nature · Les Granges d’en Haut',u:'https://www.deepnature.fr/dn_fr/spa-les-granges-d-en-haut',img:'https://www.deepnature.fr/media/contentmanager/content/galerie-photos-2-chamonix-1.jpg'}];
 const DIN=['Раклет','Паста з песто і капрезе','Паста з вершками й грибами','Чилі сін карне з рисом','Стир-фрай з тофу і рисом','Печена картопля з білими сосисками','Вареники з картоплею і грибами','Фламкухен','Борщ із пампушками'];
 const LV=['Перший раз','Зелені й сині','Впевнено червоні','Чорні й офпіст'];
@@ -102,9 +105,7 @@ res:[{id:'bt',name:'Le Tour — Balme — Vallorcine',short:'Balme',lvl:2,alt:'1
  food:[{n:'Le Désert Blanc',t:'На вершині Grandes Platières, вид на Монблан, є вегетаріанське.',url:'https://www.google.com/maps/search/?api=1&query=Le%20D%C3%A9sert%20Blanc%20Flaine'},
  {n:'La Luge à Téran',t:'Затишне шале на трасі Dahu, савойська кухня.',url:'https://www.google.com/maps/search/?api=1&query=La%20Luge%20%C3%A0%20T%C3%A9ran%20Samo%C3%ABns'},
  {n:'Lou Caboëns',t:'Біля верхньої станції Grand Massif Express у Samoëns 1600, є вегетаріанське.',url:'https://www.google.com/maps/search/?api=1&query=Lou%20Cabo%C3%ABns%20Samo%C3%ABns'}]}],
-info:{tips:['Курорти долини не з’єднані між собою, крім Brévent і Flégère: між ними канатка.','Новачкам: Le Tour — Balme, частково Brévent — Flégère.','Не для новачків: Grands Montets.','Сюди їдуть не лише за трасами: таких видів, як у Шамоні, більше ніде в Альпах.'],
- rentNote:'Ціни 2025 року за 3 дні. Онлайн зазвичай дешевше.',
- rent:[{n:'Intersport',p:'72–86 €',u:'https://www.intersport-rent.fr/en/booking/2025-02-20/2025-02-22/1087?partenaire=6'},{n:'ekosport',p:'81–96 €',u:'https://www.ekosport-rent.com/en/rent'},{n:'Battendier Sports',p:'88,80–97,60 €',u:'https://battendier-sports.notresphere.com/en-gb/rental-gear'},{n:'Le Prieuré Skishop',p:'92–110 €',u:'https://www.chamonix-le-prieure-ski-rental.com/'}]},
+info:{tips:['Курорти долини не з’єднані між собою, крім Brévent і Flégère: між ними канатка.','Новачкам: Le Tour — Balme, частково Brévent — Flégère.','Не для новачків: Grands Montets.','Сюди їдуть не лише за трасами: таких видів, як у Шамоні, більше ніде в Альпах.']},
 house:{addr:'Servoz, точну адресу надішлю ближче до поїздки',wifi:'Безкоштовний, пароль скажу на місці',in:'Сб 20 лют, після 16:00 (ми приїдемо близько 19:30)',out:'Сб 27 лют, до 10:00',washer:'У хаті є пральна машина і сушарка.'},
 wash:[['Термобілизна','Делікатне','Délicat','30°','800'],['Мериноса','Вовна','Laine','30°','600'],['Куртка й штани','Спорт','Sport / Synthétique','30°','600'],['Шкарпетки, бафи','Синтетика','Synthétique','40°','800']],
 book:{'21-m-0-0':'u3','21-m-0-1':'u6','21-m-0-3':'u1','21-m-0-5':'u4','21-m-1-0':'u2','21-m-1-2':'u5','21-m-1-4':'u7','21-m-1-6':'u8','21-e-0-1':'u2','21-e-0-2':'u5','21-e-1-0':'u4','21-e-1-3':'u6','22-m-0-2':'u1','22-m-1-1':'u2','22-e-0-0':'u7','23-m-1-2':'u3'}}}
@@ -244,7 +245,7 @@ function vResList(){const I=S.info;return `<section class="sec" style="margin-to
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
  <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
- <section class="sec"><h2>Прокат</h2><p>${esc(I.rentNote)}</p><ul class="links">${I.rent.map(lnk).join('')}</ul></section>
+ <section class="sec"><h2>Прокат</h2><p>${esc(RENTN)}</p><ul class="links">${RENT.map(lnk).join('')}</ul></section>
  <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
 
 function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x=>x.res===r.id),ad=isA();
