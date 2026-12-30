@@ -177,7 +177,7 @@ function vPre(){const soon=FEAT.filter(([f])=>!on(f));
  ${linksHTML()}`}
 function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  return (Date.now()<START?cdHTML():'')+strip(S.sel,'sel')+`<section class="dayhead"><p class="lbl">${wd(x.d)}, ${x.d} лютого${x.d===S.today?' · сьогодні':''}</p><h2>${esc(dtitle(x))}</h2>${x.note?`<p class="note">${esc(x.note)}</p>`:''}</section>
- ${r?`<button class="rcard" data-a="openRes" data-v="${r.id}" data-f="day"><img src="${r.imgs?.[0]||'assets/img/map.jpg'}" alt=""><div><b>${esc(r.name)}</b><span>${esc(r.alt||r.tag)}${r.lvl?' · <span class="stars" style="display:inline">'+stars(r.lvl)+'</span>':''}</span><span class="go">Сторінка курорту →</span></div></button>`:''}
+ ${r?`<button class="rcard" data-a="openRes" data-v="${r.id}" data-f="day"><img src="${r.imgs?.[0]||'assets/img/valley.jpg'}" alt=""><div><b>${esc(r.name)}</b><span>${esc(r.alt||r.tag)}${r.lvl?' · <span class="stars" style="display:inline">'+stars(r.lvl)+'</span>':''}</span><span class="go">Сторінка курорту →</span></div></button>`:''}
  <ol class="tl">${sortT(x.items).map(it=>`<li><time>${esc(it.t)}</time><span>${esc(it.k==='dep'&&r&&it.l==='Виїзд на курорт'?'Виїзд на '+r.short:it.l)}</span></li>`).join('')}</ol>
  ${(ev=>ev.length?`<h3 class="h3">Вечір</h3><ol class="tl">${ev.map(e=>e.dn?`<li class="dnl"><time>${esc(e.t)}</time><span><small>${e.home?'Вечеря вдома':'Вечеря'}</small><button class="${e.poll?'lnkpoll':'lnkdish'}" data-a="goFood">${esc(e.l)} →</button></span></li>`:`<li><time>${esc(e.t)}</time><span>${esc(e.l)}</span></li>`).join('')}</ol>`:'')(sortT([...x.eve,...(x.din==null?[]:[{t:x.dinT||'',l:dinL(x),dn:1,home:!!x.din||!!x.poll,poll:!!x.poll}])]))}
  ${isA()?`<div class="edit"><button class="btn ghost wide" data-a="editDay">Редагувати сторінку дня</button></div>`:''}
@@ -235,7 +235,7 @@ const GAL=[['assets/img/h-outside.jpg','Шале ззовні'],['assets/img/h-y
 const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${esc(x.n)}</b>${x.p?`<span>${esc(x.p)}</span>`:''}</div><i>↗</i></a></li>`;
 
 function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
- <button class="map" data-a="map" data-v="assets/img/map.jpg" data-t="Мапа долини"><img src="assets/img/map.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
+ <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">→</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
  <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
@@ -249,13 +249,13 @@ function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x
   ${ad?`<div class="arow">${['must','beg','avoid'].map(t=>`<button data-a="tagT" data-v="${ri}.${ui}.${t}" aria-pressed="${has(u,t)}">${TG[t]}</button>`).join('')}<button data-a="runCol" data-v="${ri}.${ui}">Колір</button><button data-a="runLift" data-v="${ri}.${ui}">${u.lift?'Без підйомника':'Підйомник'}</button><button data-a="runDel" data-v="${ri}.${ui}">Видалити</button></div>`:''}</div></li>`;
  const ix=r.runs.map((u,ui)=>[u,ui]),must=ix.filter(([u])=>has(u,'must')),beg=ix.filter(([u])=>has(u,'beg')),avoid=ix.filter(([u])=>has(u,'avoid')),rest=ix.filter(([u])=>!has(u,'must')&&!has(u,'beg'));
  const grp=(h,c,l)=>l.length?`<section class="grp"><h3><i style="background:${c}"></i>${h}</h3><ul class="runs">${l.map(([u,ui])=>runC(u,ui)).join('')}</ul></section>`:'';
- const img0=r.imgs[0]||'assets/img/map.jpg';
+ const img0=r.imgs[0]||'assets/img/valley.jpg';
  return `<div class="back"><button data-a="back">← ${S.page.from==='day'?'До дня':'Усі курорти'}</button></div>
  <div class="rhero" style="background-image:url(${img0})"><h2>${esc(r.name)}</h2></div>
  <div class="f4"><div><span>Висота</span>${E('b',`res.${ri}.alt`,r.alt)}</div><div><span>Рівень</span><b class="stars" ${ad?`data-a="lvl" data-v="${ri}" role="button" tabindex="0" style="cursor:pointer"`:''}>${stars(r.lvl)||'—'}</b></div>
  <div><span>Кількість трас</span>${E('b',`res.${ri}.cnt`,r.cnt)}</div><div><span>Їдемо</span><b>${(sees('sched')?when:[]).map(x=>`<button class="lnk" data-a="toDay" data-v="${x.d}">${wd(x.d)} ${x.d}</button>`).join('')||'—'}</b></div></div>
  <div class="btns" style="margin:12px 16px 0">${pdfOf(r)?`<a class="btn" href="${esc(pdfOf(r))}" target="_blank" rel="noopener">PDF курорту</a>`:''}${r.map?`<a class="btn ghost" href="${esc(r.map)}" target="_blank" rel="noopener">Інтерактивна мапа ↗</a>`:''}</div>
- <div class="thumbs">${(r.imgs.length?r.imgs:['assets/img/map.jpg']).map((im,i,a)=>`<button data-a="map" data-v="${im}" data-t="${esc(r.short)}: мапа"><img src="${im}" alt="Мапа трас ${esc(r.short)}"><span>${a.length>1?'Мапа '+(i+1):'Мапа трас на весь екран'}</span></button>`).join('')}</div>
+ <div class="thumbs">${(r.imgs.length?r.imgs:['assets/img/valley.jpg']).map((im,i,a)=>`<button data-a="map" data-v="${im}" data-t="${esc(r.short)}: мапа"><img src="${im}" alt="Мапа трас ${esc(r.short)}"><span>${a.length>1?'Мапа '+(i+1):'Мапа трас на весь екран'}</span></button>`).join('')}</div>
  <div class="rbody">${E('p',`res.${ri}.text`,r.text)}${r.price?`<p class="note">Скіпас: ${esc(r.price)}</p>`:''}</div>
  ${r.demo?'<p class="demo">Контент цього курорту — демо, заміниш своїм.</p>':''}
  ${r.runs.length?'':'<div class="card"><p class="pre">Конкретних трас тут ще не додано. Дивись інтерактивну мапу курорту.</p></div>'}
@@ -614,7 +614,7 @@ const A={
  edPre:v=>{edSync();const[t,l,k]=PRE[+v];ED.items.push(k?{t,l,k}:{t,l});render()},
  edDel:v=>{edSync();const[g,i]=v.split('.');ED[g].splice(+i,1);render()},
  edSave:()=>{edSync();const clean=a=>sortT(a.filter(x=>x.l.trim()).map(x=>({...x,l:x.l.trim()})));ED.items=clean(ED.items);ED.eve=clean(ED.eve);ED.title=ED.title.trim();if(ED.din==='__poll'){if(!ED.poll){const planned=S.days.filter(x=>x.d!==ED.d).map(x=>x.din).filter(Boolean),c=o=>S.users.filter(u=>(u.s.din||[]).includes(o)).length;ED.poll={opts:pool('din',DIN).filter(o=>!planned.includes(o)).sort((a,b)=>c(b)-c(a)).slice(0,3),votes:{}}}ED.din=''}else ED.poll=null;if(ED.din==='__none')ED.din=null;if(ED.dinX&&ED.dinX.trim()){ED.din=ED.dinX.trim();ED.poll=null}delete ED.dinX;ED.dinT=normT(ED.dinT);ED.note=ED.note.trim();S.days[S.days.findIndex(x=>x.d===ED.d)]=ED;ED=null;S.page=null;S.tab='today';render();top0();toast('День збережено')},
- map:(v,t)=>viewer(v||'assets/img/map.jpg',t?.dataset.t||'Мапа трас',200),
+ map:(v,t)=>viewer(v||'assets/img/valley.jpg',t?.dataset.t||'Мапа трас',200),
  zoom:v=>{const i=$('mimg');i.style.width=Math.min(500,Math.max(100,parseInt(i.style.width)+v*50))+'%'},
  unmap:()=>$('viewer')?.remove(),
  lvl:v=>{const r=S.res[+v];r.lvl=(r.lvl+1)%5;render()},
