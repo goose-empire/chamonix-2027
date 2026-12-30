@@ -552,6 +552,18 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .promo small{font-size:12px;font-weight:600}
 @keyframes promo{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,106,61,.55)}50%{transform:scale(1.02);box-shadow:0 0 0 7px rgba(255,106,61,0)}}
 
+.ins{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.ins a{display:flex;align-items:center;gap:12px;background:var(--soft);border-radius:14px;padding:12px;color:var(--ink);text-decoration:none}
+.ins .ie{flex:none;width:56px;height:56px;border-radius:12px;background:var(--bg);display:grid;place-items:center;font-size:30px}
+.ins div{flex:1;min-width:0}
+.ins b{display:block;font-size:16px;font-stretch:100%}
+.ins em{display:block;font-style:normal;font-weight:700;font-size:13px;color:var(--st);margin-top:2px}
+.ins div small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+.ins strong{flex:none;text-align:right;font-size:17px;font-weight:800;white-space:nowrap}
+.ins strong small{display:block;font-size:11px;font-weight:600;color:var(--mut)}
+.ins i{color:var(--st)}
+@media (max-width:384px){.ins a{gap:10px;padding:10px}.ins .ie{width:46px;height:46px;font-size:25px}.ins strong{font-size:14px}}
+
 /* Комп'ютер і планшет: вкладки зліва, вміст на всю ширину */
 @media (min-width:720px){
 .app{max-width:none;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);box-shadow:none}
