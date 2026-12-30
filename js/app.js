@@ -192,7 +192,7 @@ function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  <ol class="tl">${sortT(x.items).map(it=>`<li><time>${esc(it.t)}</time><span>${esc(it.k==='dep'&&r&&it.l==='Виїзд на курорт'?'Виїзд на '+r.short:it.l)}</span></li>`).join('')}</ol>
  ${(ev=>ev.length?`<h3 class="h3">Вечір</h3><ol class="tl">${ev.map(e=>e.dn?`<li class="dnl"><time>${esc(e.t)}</time><span><small>${e.home?'Вечеря вдома':'Вечеря'}</small><button class="${e.poll?'lnkpoll':'lnkdish'}" data-a="goFood">${esc(e.l)} ${FWDI}</button></span></li>`:`<li><time>${esc(e.t)}</time><span>${esc(e.l)}</span></li>`).join('')}</ol>`:'')(sortT([...x.eve,...(x.din==null?[]:[{t:x.dinT||'',l:dinL(x),dn:1,home:!!x.din||!!x.poll,poll:!!x.poll}])]))}
  ${isA()?`<div class="edit"><button class="btn ghost wide" data-a="editDay">Редагувати сторінку дня</button></div>`:''}
- ${sees('shower')?`<div class="card"><h3>Мій душ</h3>${mb.length?`<ul class="mine-list">${mb.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">На цей день ще нічого не забронював</p>'}<button class="btn" data-a="goShower">${mb.length?'Змінити':'Забронювати слот'}</button></div>`:''}
+ ${sees('shower')?`<div class="card"><h3>Мій душ</h3>${mb.length?`<ul class="mine-list">${mb.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'<p class="note" style="margin:0 0 10px">На цей день ще немає броні</p>'}<button class="btn" data-a="goShower">${mb.length?'Змінити':'Забронювати слот'}</button></div>`:''}
  ${linksHTML()}
  `}
 
@@ -239,7 +239,7 @@ function vShowerFull(){const d=S.shDay,ss=ses(d);if(!ss.includes(S.shSes))S.shSe
   if(u===me())return `<button class="slot mine" data-k="${k}" data-a="unbook" data-v="${k}"><b>Ти</b><span>скасувати</span></button>`;
   const p=U(u);return `<button class="slot busy" data-k="${k}" ${isA()?`data-a="free" data-v="${k}"`:'disabled'}><span class="av">${p.ava}</span><span class="nm">${esc(p.name)}</span></button>`}).join('')}</div>`).join('');
  const mine=k=>{const x=Object.keys(S.book).find(q=>q.startsWith(d+'-'+k+'-')&&S.book[q]===me());return x?tm(SL[k].s+SLEN()*x.split('-')[3]):''};
- return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}><span class="sgi">${SESI[k]}${SL[k].t}</span><small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'ще не записаний'):'—'}</small></button>`}).join('')}</div>
+ return strip(d,'shDay',x=>myBook(x).length>0)+`<div class="seg">${['m','e'].map(k=>{const mt=mine(k);return `<button data-a="ses" data-v="${k}" aria-pressed="${k===s}" ${ss.includes(k)?'':'disabled'}><span class="sgi">${SESI[k]}${SL[k].t}</span><small class="${mt?'ok':''}">${ss.includes(k)?(mt?'✓ ти о '+mt:'вільно'):'—'}</small></button>`}).join('')}</div>
  
  <div class="grid"><div class="gh"><span></span>${E('span','baths.0',S.baths[0])}${E('span','baths.1',S.baths[1])}</div>${rows}</div>
  <div class="legend"><span><i style="background:var(--st)"></i>Твій</span><span><i style="background:var(--soft)"></i>Зайнято</span><span><i style="border:1.5px dashed var(--line)"></i>Вільно</span></div>
@@ -263,7 +263,7 @@ const rentT=(h,c,l)=>`<div class="wt rt"><div class="wh"><b>${h}</b><span>${c}</
 const INSUR=[
  {e:'🏥',n:'Лікар і лікарня',b:'Auslandskranken\u00adversicherung',p:'І повернення додому',u:'https://www.allianz.de/reise-und-freizeit/auslandskrankenversicherung/eu-laender/'},
  {e:'🚁',n:'Зняти зі схилу',b:'DSV Basic · 35\u00a0€/\u2060рік',p:'Ще й за зламану чи вкрадену дошку',m:'10 000 €',u:'https://www.ski-online.de/skiversicherung/dsv-basic.html'},
- {e:'💥',n:'Збив когось',b:'Privathaftpflicht',p:'Нема своєї? У DSV Basic є до 3 млн €',u:'https://www.verbraucherzentrale-niedersachsen.de/themen/versicherungen/reise-kfz-versicherung/gut-versichert-den-skiurlaub'},
+ {e:'💥',n:'Зіткнення на схилі',b:'Privathaftpflicht',p:'Немає? У DSV Basic є до 3 млн €',u:'https://www.verbraucherzentrale-niedersachsen.de/themen/versicherungen/reise-kfz-versicherung/gut-versichert-den-skiurlaub'},
  {e:'🇺🇦',n:'Живеш в Україні',b:'Туристичний поліс «Спорт»',p:'З порятунком на схилі',u:'https://greentravel.ua/ua/strahovka-dlja-snoubordingu/'}];
 const insHTML=()=>`<ul class="ins">${INSUR.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div>${x.m?`<strong><small>до</small>${x.m}</strong>`:`<i>${EXTI}</i>`}</a></li>`).join('')}</ul>`;
 const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
@@ -317,7 +317,7 @@ function vSet(){const u=U(me()),P=S.prefs||{},sw=(k,l,d)=>`<label class="featrow
  <button data-a="goTaste"><span>😋</span><span><b>Мої смаки</b><small>Сніданки й вечері</small></span><i>${FWDI}</i></button>
  ${isA()?`<button data-a="admin"><span>🛠️</span><span><b>Адмінка</b><small>Алерт, що бачать учасники, посилання</small></span><i>${FWDI}</i></button>`:''}</div></section>
  <section class="sec"><h2>Тема</h2><div class="seg" style="margin:10px 0 0;grid-template-columns:repeat(3,minmax(0,1fr))">${[['system','Як у системі'],['light','Світла'],['dark','Темна']].map(([k,l])=>`<button data-a="theme" data-v="${k}" aria-pressed="${(S.theme||'system')===k}">${l}</button>`).join('')}</div></section>
- <section class="sec"><h2>Сповіщення</h2><div class="feats">${sw('vib','Вібрація на алерти','Коротко, коли Вадос пише щось важливе')}${sw('shRem','Нагадати про мій душ','За 10 хв до слоту')}${sw('pollRem','Нагадати проголосувати','Якщо до 17:00 ще не обрав вечерю')}</div></section>
+ <section class="sec"><h2>Сповіщення</h2><div class="feats">${sw('vib','Вібрація на алерти','Коротко, коли Вадос пише щось важливе')}${sw('shRem','Нагадати про мій душ','За 10 хв до слоту')}${sw('pollRem','Нагадати проголосувати','Якщо до 17:00 вечерю не обрано')}</div></section>
  <section class="sec"><h2>Акаунт</h2><dl class="facts" style="margin:8px 0 0"><div><dt>Імейл</dt><dd>${esc((DEMO?u.email:AUTH?.email)||'—')} <button class="lnk" data-a="mailEdit">Змінити</button></dd></div></dl>
  <div class="btns"><button class="btn ghost" data-a="logout">Вийти</button></div></section>
  <section class="sec"><h2>Апка на головному екрані</h2><ol class="obhow"><li>iPhone: Safari → «Поділитися» → «На початковий екран»</li><li>Android: Chrome → ⋮ → «Додати на головний екран»</li></ol></section>
@@ -392,7 +392,7 @@ function busyView(){const a=document.activeElement;return !!(a&&$('view')?.conta
 function renderSoft(){if(busyView()||S.page?.t==='day'){RPEND=true;return}render()}
 function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='shower'}$('adm').hidden=!isA();{const v=$('vw'),off=isA();v.hidden=!off&&!DEMO&&!AUTH?.admin;v.className='vw'+(off?'':' on');v.setAttribute('aria-label',off?'Дивитись як учасник':'Назад в адмін');v.innerHTML=EYE+`<span>${off?'Як учасник':'В адмін'}</span>`}
  {const al=S.alert,rd=al&&(al.read||[]).includes(me());
- $('alert').innerHTML=al?`<button class="alert ${rd?'':'unread'}" role="status" data-a="alertRead"><span class="ai">${WARN}</span><div>${esc(al.text)}<small>Від адміна · ${esc(al.at)}${isA()?` · прочитали ${(al.read||[]).filter(id=>id!==me()).length} з ${S.users.length-1}`:''}</small></div><em>${rd?SEENI:'Прочитав'}</em></button>`:'';
+ $('alert').innerHTML=al?`<button class="alert ${rd?'':'unread'}" role="status" data-a="alertRead"><span class="ai">${WARN}</span><div>${esc(al.text)}<small>Від адміна · ${esc(al.at)}${isA()?` · прочитали ${(al.read||[]).filter(id=>id!==me()).length} з ${S.users.length-1}`:''}</small></div><em>${rd?SEENI:'Зрозуміло'}</em></button>`:'';
  if(al&&!rd&&buzzed!==al.id+me()){buzzed=al.id+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
  markSeen();
  {const nf=FEAT.filter(([f])=>unseen(f)).map(x=>x[0]).join();if(nf&&!isA()&&buzzedF!==nf+me()){buzzedF=nf+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
@@ -528,7 +528,7 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <ul class="obl"><li><b>🏔️</b>Вся інфа про траси й хату</li><li><b>🚿</b>Забукай собі слот на душ</li><li><b>🗳</b>Проголосуй за вечерю</li></ul>
   <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn g" data-a="obGo" data-v="google"><b style="color:#4285f4">G</b> Увійти через Google</button><button class="btn ghost" data-a="obGo" data-v="mail">Увійти через імейл</button></div>
   ${DEMO?'<p class="note" style="text-align:center;margin-top:16px">Демо-режим: нічого нікуди не надсилається</p>':''}`}
- if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo.png" alt="Покатоси від Вадоса" width="76" height="76"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Ти увійшов як ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і відкрий його.</p><div class="btns"><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
+ if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo.png" alt="Покатоси від Вадоса" width="76" height="76"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Твій вхід: ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і відкрий його.</p><div class="btns"><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
  if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2><p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`;
  if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">${BACKI}</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
   <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}`;
