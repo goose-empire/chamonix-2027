@@ -19,7 +19,7 @@ const PDFB='assets/pdf/';
 const PDFS={bt:'balme.pdf',bf:'brevent-flegere.pdf',gm:'grands-montets.pdf'};
 const pdfOf=r=>r.pdf||(PDFS[r.id]?PDFB+PDFS[r.id]:'');
 const MAPOLD='domaineschamonix.montblancnaturalresort.com/en/access-and-maps/';
-const SPA=[{n:'Deep Nature Chamonix',u:'https://www.deepnatureresorts.com/chamonix/reserver/spa',img:'https://en.chamonix.com/sites/default/files/styles/teaser_small/public/sit/images/5826096/35577679.jpg?h=199d8c1f&itok=JUEDzMaz'}];
+const SPA=[{n:'Deep Nature · Les Granges d’en Haut',u:'https://www.deepnature.fr/dn_fr/spa-les-granges-d-en-haut',img:'https://www.deepnature.fr/media/contentmanager/content/galerie-photos-2-chamonix-1.jpg'}];
 const DIN=['Раклет','Паста з песто і капрезе','Паста з вершками й грибами','Чилі сін карне з рисом','Стир-фрай з тофу і рисом','Печена картопля з білими сосисками','Вареники з картоплею і грибами','Фламкухен','Борщ із пампушками'];
 const LV=['Перший раз','Зелені й сині','Впевнено червоні','Чорні й офпіст'];
 const WD=['Сб','Нд','Пн','Вт','Ср','Чт','Пт','Сб'];
