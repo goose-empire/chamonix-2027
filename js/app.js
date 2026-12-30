@@ -267,9 +267,10 @@ const INSUR=[
  {e:'🇺🇦',n:'Живеш в Україні',b:'Туристичний поліс «Спорт»',p:'З порятунком на схилі',u:'https://greentravel.ua/ua/strahovka-dlja-snoubordingu/'}];
 const cards=l=>`<ul class="ins">${l.map(x=>`<li><a href="${x.u}" target="_blank" rel="noopener"><span class="ie">${x.e}</span><div><b>${x.n}</b><em>${x.b}</em><small>${x.p}</small></div><i>${EXTI}</i></a></li>`).join('')}</ul>`;
 const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Лижі','Ціна',RENT.ski)+rentT('🏂 Сноуборд','Ціна',RENT.brd);
+// Le Pass плаває (день 49–76,50 €, 5 днів 235–346 €), ≈ 70 € це верхня межа 5 днів на день.
 // Скіпаси: ціни зими 2026/27 для дорослих з офіційних сайтів (перевірено 30.12.2026).
 const PASS=[
- {e:'🎫',n:'Chamonix Le Pass',b:'49–76,50\u00a0€ / день<br>265–373\u00a0€ / 6 днів',p:'Balme, Brévent — Flégère, Grands Montets',u:'https://domaineschamonix.montblancnaturalresort.com/en/ticketing/chamonix-lepass'},
+ {e:'🎫',n:'Chamonix Le Pass',b:'≈ 70\u00a0€ / день',p:'Balme, Brévent — Flégère, Grands Montets',u:'https://domaineschamonix.montblancnaturalresort.com/en/ticketing/chamonix-lepass'},
  {e:'🏔️',n:'Grand Massif',b:'63\u00a0€ / день',p:'265\u00a0км трас, 60\u00a0підйомників',u:'https://www.grand-massif.com/en/ski-offers/package-rates/'}];
 function vResList(){return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
