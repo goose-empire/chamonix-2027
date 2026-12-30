@@ -387,7 +387,7 @@ function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='sh
  if(al&&!rd&&buzzed!==al.id+me()){buzzed=al.id+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
  markSeen();
  {const nf=FEAT.filter(([f])=>unseen(f)).map(x=>x[0]).join();if(nf&&!isA()&&buzzedF!==nf+me()){buzzedF=nf+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
- $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${FEAT.some(f=>f[4]===k&&unseen(f[0]))?'<i class="tdot"></i>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${IC[k]}</svg>${l}</button>`).join('');
+ $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${FEAT.some(f=>f[4]===k&&unseen(f[0]))?'<i class="tdot"></i>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${k==='set'&&S.users.some(u=>u.id===me()&&u.ava)?`<text x="12" y="19" text-anchor="middle" font-size="20" stroke="none" fill="currentColor">${esc(U(me()).ava)}</text>`:IC[k]}</svg>${l}</button>`).join('');
  if(S.page?.t==='day'&&(!ED||!isA()))S.page=null;
  {const pg=S.page?.t==='res'?'resort':S.page?.t==='day'?'day':S.tab==='house'&&S.hsub==='shower'?'shower':S.tab==='group'&&S.gsub==='food'?'food':S.tab;
  $('view').innerHTML=`<div class="pg p-${pg}">${S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)()}</div>`}save();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}

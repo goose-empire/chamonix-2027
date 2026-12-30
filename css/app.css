@@ -39,7 +39,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{background:none;border:0;padding:8px 0;display:grid;justify-items:center;gap:2px;font-size:10.5px;color:var(--mut);min-height:56px;font-stretch:75%;letter-spacing:-.02em;white-space:nowrap}
 .tabs button[aria-current=true]{color:var(--st);font-weight:800}
-.tabs svg{width:24px;height:24px}
+.tabs svg{width:24px;height:24px;overflow:visible}
 
 
 .strip{display:flex;gap:8px;overflow-x:auto;padding:14px 16px 4px;scroll-snap-type:x mandatory;scrollbar-width:none}
