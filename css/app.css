@@ -538,7 +538,10 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .g{background:#fff;color:#1f1f1f;border:1.5px solid #c8d2dc}
 #view>.boot{display:grid;place-items:center;min-height:60vh;color:var(--mut);font-size:13px}
 
-.rt .wh,.rt .wr{grid-template-columns:minmax(0,1fr) 52px 50px 44px 58px;gap:7px}
+.rt .wh,.rt .wr{grid-template-columns:minmax(0,1fr) 56px 50px 42px 64px;gap:7px}
+.rt .wr span{font-size:12.5px;font-stretch:75%}.rt .wr .tot{font-size:13px}
+.rt i{font-style:normal;margin-left:2px}
+@media (max-width:384px){.rt .wh,.rt .wr{grid-template-columns:minmax(0,1fr) 51px 45px 38px 57px;gap:5px}.rt .wr span{font-size:11.5px}.rt .wr .tot{font-size:12px}.rt .wh b{font-size:13px}}
 .rt .wh b{font-size:14px;color:var(--ink);white-space:nowrap}
 .rt .wr span:nth-child(n),.rt .wh span:nth-child(n){text-align:right;white-space:nowrap;font-weight:500}
 .rt .wr .tot:nth-child(n){font-weight:800;color:var(--st)}
