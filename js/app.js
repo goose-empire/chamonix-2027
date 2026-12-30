@@ -271,7 +271,7 @@ const rentHTML=()=>`<ul class="links">${lnk(RENT)}</ul>`+(Date.now()<PROMO.end?`
 // Скіпаси: ціни зими 2026/27 для дорослих з офіційних сайтів (перевірено 30.12.2026).
 const PASS=[
  {e:'🎫',n:'Chamonix Le Pass',b:'70\u00a0€ / день',p:'На всі три курорти Шамоні: 98\u00a0км трас, 44\u00a0підйомники',u:'https://domaineschamonix.montblancnaturalresort.com/en/ticketing/chamonix-lepass'},
- {e:'🏔️',n:'Grand Massif',b:'63\u00a0€ / день',p:'У десятці найбільших у Франції, 5 з’єднаних курортів: 265\u00a0км трас, 60\u00a0підйомників',u:'https://www.grand-massif.com/en/ski-offers/package-rates/'}];
+ {e:'🏔️',n:'Grand Massif',b:'63\u00a0€ / день',p:'У десятці найбільших у Франції: 265\u00a0км трас, 60\u00a0підйомників',u:'https://www.grand-massif.com/en/ski-offers/package-rates/'}];
 function vResList(){return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
