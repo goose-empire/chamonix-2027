@@ -19,9 +19,11 @@ const PDFB='assets/pdf/';
 const PDFS={bt:'balme.pdf',bf:'brevent-flegere.pdf',gm:'grands-montets.pdf'};
 const pdfOf=r=>r.pdf||(PDFS[r.id]?PDFB+PDFS[r.id]:'');
 const MAPOLD='domaineschamonix.montblancnaturalresort.com/en/access-and-maps/';
-// Прокат: у коді, а не в seed(), бо жива база вже заповнена старими цінами
-const RENTN='6 днів, 21–26 лютого, з черевиками. Онлайн-ціни на 30.12.2026.';
-const RENT=[{n:'Skiperf · Les Houches',p:'Лижі 125–185 € · борд 149 €',u:'https://www.location-ski-les-houches.com/'},{n:'Le Prieuré Skishop · Chamonix',p:'Лижі 128–208 € · борд 156–200 €',u:'https://www.chamonix-le-prieure-ski-rental.com/'},{n:'ekosport · Chamonix',p:'Лижі 130–212 € · борд 157–186 €',u:'https://www.ekosport-rent.com/en/ski-resort/france/haute-savoie/alpes/chamonix-423.html'},{n:'Battendier Sports · Les Houches',p:'Лижі 143–186 €',u:'https://www.notresphere.com/destination/les-houches/magasins/battendier-sports'},{n:'Intersport · Chamonix',u:'https://www.intersport-rent.fr/en/booking/2027-02-21/2027-02-26/1087?partenaire=6'}];
+// Прокат: у коді, а не в seed(), бо жива база вже заповнена старими цінами. Рядок: рівень, лижі/борд, черевики, шолом
+const RENT={n:'Ekosport-Rent Bellevue Sport',p:'12 rue de Bellevue, Les Houches · 8:30–19:00',u:'https://www.ekosport-rent.com/en/stores/1343-ekosport-rent-bellevue-sport',
+ ski:[['Новачок',57.95,27.45,20],['Середній',104.8,34.4,20],['Сильний',124.5,41.5,20],['Експерт',148,44,20],['Преміум',176.3,49.02,20]],
+ brd:[['Середній',106.11,34.83,20],['Сильний',127.5,42.5,20]]};
+const PROMO={code:'EKOCADEAU26',end:new Date(2027,0,4)}; // діє для бронювань по 3 січня включно, 4-го плашка зникає
 const SPA=[{n:'Deep Nature · Les Granges d’en Haut',u:'https://www.deepnature.fr/dn_fr/spa-les-granges-d-en-haut',img:'https://www.deepnature.fr/media/contentmanager/content/galerie-photos-2-chamonix-1.jpg'}];
 const DIN=['Раклет','Паста з песто і капрезе','Паста з вершками й грибами','Чилі сін карне з рисом','Стир-фрай з тофу і рисом','Печена картопля з білими сосисками','Вареники з картоплею і грибами','Фламкухен','Борщ із пампушками'];
 const LV=['Перший раз','Зелені й сині','Впевнено червоні','Чорні й офпіст'];
@@ -240,12 +242,15 @@ function assignSheet(k){const[d,s,b,i]=k.split('-'),cur=S.book[k];
 const GAL=[['assets/img/h-outside.jpg','Шале ззовні'],['assets/img/h-yard.jpg','Вхід і подвір’я'],['assets/img/h-living.jpg','Вітальня з підвісним каміном'],['assets/img/h-lounge.jpg','Вітальня'],['assets/img/h-kitchen.jpg','Кухня'],['assets/img/h-bed1.jpg','Спальня під дахом'],['assets/img/h-bed2.jpg','Спальня'],['assets/img/h-kids.jpg','Кімната з двома ліжками'],['assets/img/h-bath.jpg','Ванна кімната'],['assets/img/h-shower.jpg','Душова']];
 const lnk=x=>`<li><a href="${esc(x.u)}" target="_blank" rel="noopener">${x.img?`<img src="${esc(x.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}<div><b>${esc(x.n)}</b>${x.p?`<span>${esc(x.p)}</span>`:''}</div><i>${EXTI}</i></a></li>`;
 
+const eur=n=>n.toFixed(2).replace('.',',').replace(',00','');
+const rentT=(h,c,l)=>`<div class="wt rt"><div class="wh"><b>${h}</b><span>${c}</span><span>Боти</span><span>Шолом</span><span>Разом</span></div>${l.map(([n,...x])=>`<div class="wr"><b>${n}</b>${x.map(v=>`<span>${eur(v)}</span>`).join('')}<span class="tot">${eur(x.reduce((a,v)=>a+v,0))}</span></div>`).join('')}</div>`;
+const rentHTML=()=>(Date.now()<PROMO.end?`<button class="promo" data-a="promo"><b>−10 % · ${PROMO.code}</b><small>Бронюй до 3 січня · тап, щоб скопіювати</small></button>`:'')+rentT('⛷️ Рівень','Лижі',RENT.ski)+rentT('🏂 Рівень','Борд',RENT.brd)+`<ul class="links">${lnk(RENT)}</ul>`;
 function vResList(){const I=S.info;return `<section class="sec" style="margin-top:18px"><h2>Курорти</h2><p>Balme, Brévent — Flégère і Grands Montets входять в один скіпас. На Grand Massif потрібен окремий.</p></section>
  <button class="map" data-a="map" data-v="assets/img/valley.jpg" data-t="Мапа долини"><img src="assets/img/valley.jpg" alt="Мапа долини Шамоні"><span>Мапа долини на весь екран</span></button>
  <ul class="rl">${S.res.map(r=>{const w=S.days.filter(x=>x.res===r.id).map(x=>wd(x.d)+' '+x.d).join(', ');return `<li><button data-a="openRes" data-v="${r.id}"><b>${esc(r.name)}</b><span>${r.lvl?'<span class="stars" style="display:inline;color:var(--st)">'+stars(r.lvl)+'</span> · ':''}${esc(r.alt||r.tag)}</span>${sees('sched')?`<span>${w?'Їдемо: '+esc(w):'Поки не в розкладі'}</span>`:''}<span class="arr">${FWDI}</span></button></li>`}).join('')}</ul>
  <div class="lgnd">${Object.entries(CL).map(([k,v])=>`<span><i class="dot c-${k}"></i>${v}</span>`).join('')}</div>
  <section class="sec"><h2>Про долину</h2><ul class="tips">${I.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></section>
- <section class="sec"><h2>Прокат</h2><p>${esc(RENTN)}</p><ul class="links">${RENT.map(lnk).join('')}</ul></section>
+ <section class="sec"><h2>Прокат</h2><p>6 днів, 21–26 лютого. Онлайн-ціни в € на 30.12.2026.</p>${rentHTML()}</section>
  <section class="sec"><h2>СПА</h2><ul class="links pics">${SPA.map(lnk).join('')}</ul></section>`}
 
 function vResort(){const r=R(S.page.id),ri=S.res.indexOf(r),when=S.days.filter(x=>x.res===r.id),ad=isA();
@@ -369,7 +374,8 @@ function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='sh
  {const nf=FEAT.filter(([f])=>unseen(f)).map(x=>x[0]).join();if(nf&&!isA()&&buzzedF!==nf+me()){buzzedF=nf+me();try{if(S.prefs?.vib!==false)navigator.vibrate?.([35,60,35])}catch(_){}}}
  $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${FEAT.some(f=>f[4]===k&&unseen(f[0]))?'<i class="tdot"></i>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${IC[k]}</svg>${l}</button>`).join('');
  if(S.page?.t==='day'&&(!ED||!isA()))S.page=null;
- $('view').innerHTML=S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)();save();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}
+ {const pg=S.page?.t==='res'?'resort':S.page?.t==='day'?'day':S.tab==='house'&&S.hsub==='shower'?'shower':S.tab==='group'&&S.gsub==='food'?'food':S.tab;
+ $('view').innerHTML=`<div class="pg p-${pg}">${S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)()}</div>`}save();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}
 
 let tt,undo,buzzed=null,buzzedF=null;
 function toast(msg,un){undo=un;document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}</span>${un?'<button data-a="undo">Повернути</button>':''}`;$('app').append(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),3500)}
@@ -378,7 +384,8 @@ function closeSheet(){$('scrim')?.remove()}
 function setPath(k,v){const p=k.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p.at(-1)]=v;save()}
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+' о '+tm(d.getHours()*60+d.getMinutes())};
 const top0=()=>{$('view').scrollTop=0};
-function viewer(src,title,w){const x=document.createElement('div');x.className='viewer';x.id='viewer';x.innerHTML=`<div class="bar"><b>${esc(title)}</b><button data-a="zoom" data-v="-1" aria-label="Зменшити">−</button><button data-a="zoom" data-v="1" aria-label="Збільшити">+</button><button data-a="unmap" aria-label="Закрити">✕</button></div><div class="pane"><img id="mimg" src="${esc(src)}" alt="${esc(title)}" style="width:${w}%;max-width:none"></div>`;$('app').append(x)}
+function viewer(src,title,w){const x=document.createElement('div');x.className='viewer';x.id='viewer';x.innerHTML=`<div class="bar"><b>${esc(title)}</b><button data-a="zoom" data-v="-1" aria-label="Зменшити">−</button><button data-a="zoom" data-v="1" aria-label="Збільшити">+</button><button data-a="unmap" aria-label="Закрити">✕</button></div><div class="pane"><img id="mimg" src="${esc(src)}" alt="${esc(title)}" style="width:${w}%;max-width:none"></div>`;$('app').append(x);
+ if(innerWidth>=720){const im=$('mimg'),fit=()=>{const p=im.parentElement;if(p)im.style.width=Math.min(100,Math.floor(p.clientHeight*im.naturalWidth/im.naturalHeight/p.clientWidth*100))+'%'};im.complete&&im.naturalWidth?fit():im.onload=fit}}
 function pollSuggest(dn){const planned=S.days.filter(x=>x.d!==dn).map(x=>x.din).filter(Boolean),c=o=>S.users.filter(u=>(u.s.din||[]).includes(o)).length,all=pool('din',DIN).sort((a,b)=>c(b)-c(a));return{c,all,planned,top:all.filter(o=>!planned.includes(o)).slice(0,3)}}
 const plRow=(o,on,c,inMenu)=>`<label class="pli"><input type="checkbox" value="${esc(o)}" ${on?'checked':''}><span class="oe">${emo(o)}</span><span><b>${esc(o)}</b><small>${c} ${pl(c,'людина любить','людини люблять','людей люблять')}${inMenu?' · вже в меню':''}</small></span></label>`;
 function pollSheet(dn,ed){const day=ed?ED:D(dn),cur=day.poll?.opts,{c,all,planned,top}=pollSuggest(dn),sel=cur||top;
@@ -614,6 +621,7 @@ const A={
   if(!S.inviteCode){const c=Array.from(crypto.getRandomValues(new Uint8Array(9)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');BE.put('invites',c,{at:Date.now()}).then(()=>{S.inviteCode=c;save();A.invite()}).catch(fail);return}
   $('inv').innerHTML=`<div class="card" style="margin:12px 0 0"><p style="margin:0 0 8px;overflow-wrap:anywhere;font-weight:700">${esc(invUrl(S.inviteCode))}</p><div class="btns"><button class="btn" data-a="copy">Копіювати</button><button class="btn ghost" data-a="invNew">Новий код</button></div><p class="note">Кинь у чат поїздки. Хто відкриє, увійде через Google чи імейл і пройде анкету. «Новий код» вимикає старе посилання.</p></div>`},
  invNew:()=>{const old=S.inviteCode;S.inviteCode=null;save();if(old)BE.del('invites',old).catch(fail);A.invite()},
+ promo:()=>{navigator.clipboard?.writeText(PROMO.code).then(()=>toast('Код скопійовано'),()=>toast('Код: '+PROMO.code))},
  copy:()=>{navigator.clipboard?.writeText(invUrl(S.inviteCode||'DEMO')).then(()=>toast('Скопійовано'),()=>toast('Не вдалось скопіювати'))},
  editDay:()=>{ED=JSON.parse(JSON.stringify(D(S.sel)));S.page={t:'day'};render();top0()},
  edCancel:()=>{ED=null;S.page=null;render()},
@@ -622,7 +630,7 @@ const A={
  edDel:v=>{edSync();const[g,i]=v.split('.');ED[g].splice(+i,1);render()},
  edSave:()=>{edSync();const clean=a=>sortT(a.filter(x=>x.l.trim()).map(x=>({...x,l:x.l.trim()})));ED.items=clean(ED.items);ED.eve=clean(ED.eve);ED.title=ED.title.trim();if(ED.din==='__poll'){if(!ED.poll){const planned=S.days.filter(x=>x.d!==ED.d).map(x=>x.din).filter(Boolean),c=o=>S.users.filter(u=>(u.s.din||[]).includes(o)).length;ED.poll={opts:pool('din',DIN).filter(o=>!planned.includes(o)).sort((a,b)=>c(b)-c(a)).slice(0,3),votes:{}}}ED.din=''}else ED.poll=null;if(ED.din==='__none')ED.din=null;if(ED.dinX&&ED.dinX.trim()){ED.din=ED.dinX.trim();ED.poll=null}delete ED.dinX;ED.dinT=normT(ED.dinT);ED.note=ED.note.trim();S.days[S.days.findIndex(x=>x.d===ED.d)]=ED;ED=null;S.page=null;S.tab='today';render();top0();toast('День збережено')},
  map:(v,t)=>viewer(v||'assets/img/valley.jpg',t?.dataset.t||'Мапа трас',200),
- zoom:v=>{const i=$('mimg');i.style.width=Math.min(500,Math.max(100,parseInt(i.style.width)+v*50))+'%'},
+ zoom:v=>{const i=$('mimg');i.style.width=Math.min(500,Math.max(innerWidth>=720?30:100,parseInt(i.style.width)+v*(innerWidth>=720?25:50)))+'%'},
  unmap:()=>$('viewer')?.remove(),
  lvl:v=>{const r=S.res[+v];r.lvl=(r.lvl+1)%5;render()},
  tagT:v=>{const p=v.split('.');const u=RI(p[0]+'.'+p[1]),t=p[2];u.tags=u.tags||[];u.tags=u.tags.includes(t)?u.tags.filter(x=>x!==t):[...u.tags,t];render()},

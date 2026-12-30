@@ -3,7 +3,8 @@
    PICTURE the working thing: day timeline with big hanging times, shower board, resort pages with piste maps
    COLOUR snow white ground, brand navy #1f3550 header, steel blue #4a7ba7 for actions, alert orange #ff6a3d
    TYPE Martian Mono throughout, wide for titles, narrower for text
-   LAYOUT one phone column up to 480px: header, role bar, pinned alert, scrolling view, bottom tabs */
+   LAYOUT one phone column up to 480px: header, role bar, pinned alert, scrolling view, bottom tabs;
+   from 720px tabs move to a left rail, from 960px pages flow in two columns (block at the end of the file) */
 @font-face{font-family:"Martian Mono";src:url(../assets/fonts/martian-mono-cyrillic-standard-normal.woff2) format("woff2");font-weight:100 800;font-stretch:75% 112.5%;font-display:swap;unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:"Martian Mono";src:url(../assets/fonts/martian-mono-latin-ext-standard-normal.woff2) format("woff2");font-weight:100 800;font-stretch:75% 112.5%;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:"Martian Mono";src:url(../assets/fonts/martian-mono-latin-standard-normal.woff2) format("woff2");font-weight:100 800;font-stretch:75% 112.5%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -433,7 +434,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .viewer .bar b{margin-right:auto}
 .viewer .bar button{width:44px;height:44px;border-radius:10px;border:0;background:#24384f;color:#fff;font-size:18px;font-weight:700}
 .viewer .pane{overflow:auto}
-.viewer img{display:block}
+.viewer img{display:block;margin:0 auto}
 
 
 .pad{padding:0 16px}
@@ -529,3 +530,62 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .steps i.on{background:var(--st)}
 .g{background:#fff;color:#1f1f1f;border:1.5px solid #c8d2dc}
 #view>.boot{display:grid;place-items:center;min-height:60vh;color:var(--mut);font-size:13px}
+
+.rt .wh,.rt .wr{grid-template-columns:minmax(0,1fr) 52px 50px 44px 58px;gap:7px}
+.rt .wh b{font-size:14px;color:var(--ink);white-space:nowrap}
+.rt .wr span:nth-child(n),.rt .wh span:nth-child(n){text-align:right;white-space:nowrap;font-weight:500}
+.rt .wr .tot:nth-child(n){font-weight:800;color:var(--st)}
+.promo{width:100%;border:0;margin-top:12px;border-radius:14px;background:var(--acc);color:#1b0d05;padding:12px 14px;text-align:left;animation:promo 1.6s ease-in-out infinite}
+.promo b{display:block;font-size:17px;font-stretch:100%;font-weight:800}
+.promo small{font-size:12px;font-weight:600}
+@keyframes promo{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,106,61,.55)}50%{transform:scale(1.02);box-shadow:0 0 0 7px rgba(255,106,61,0)}}
+
+/* Комп'ютер і планшет: вкладки зліва, вміст на всю ширину */
+@media (min-width:720px){
+.app{max-width:none;grid-template-columns:92px minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr);box-shadow:none}
+.top,.role,#alert{grid-column:1/-1}
+.top{grid-row:1}.role{grid-row:2}#alert{grid-row:3}
+.top{padding-left:22px;padding-right:22px}
+.role{padding-left:22px;padding-right:22px}
+.tabs{grid-row:4;grid-column:1;grid-template-columns:none;align-content:start;gap:4px;border-top:0;border-right:1px solid var(--line);padding:16px 8px;overflow-y:auto}
+.tabs button{min-height:64px;border-radius:12px;align-content:center;font-size:11px}
+.tabs button:hover{background:var(--soft)}
+.tabs button[aria-current=true]{background:var(--soft)}
+main{grid-row:4;grid-column:2;padding:16px 8px 40px}
+.pg{max-width:680px;margin:0 auto}
+.strip{flex-wrap:wrap}
+.rhero{height:260px;border-radius:14px;margin:6px 16px 0;overflow:hidden}
+.f4{grid-template-columns:repeat(4,minmax(0,1fr));border:0;margin:14px 16px 0;border-radius:12px;overflow:hidden}
+.f4>div{background:var(--soft)}
+.thumbs img{height:170px}
+.gal figure{flex-basis:46%}
+.scrim{align-items:center;justify-content:center;padding:24px}
+.sheet{max-width:560px;max-height:100%;border-radius:18px;padding-top:20px}
+.sheet .grab{display:none}
+.toast{left:0;right:0;bottom:24px;margin:0 auto;width:fit-content;max-width:480px}
+.ob{padding-left:max(20px,calc(50% - 260px));padding-right:max(20px,calc(50% - 260px))}
+.ob .hero{border-radius:0 0 18px 18px}
+.rl button,.links a,.setl button,.todo button,.rcard,.btn,.chip,.gal button,.map{transition:border-color .15s,filter .15s}
+.rl button:hover,.links a:hover,.setl button:hover,.todo button:hover,.rcard:hover{border-color:var(--st)}
+.btn:hover:not(:disabled),.chip:hover,.gal button:hover,.map:hover{filter:brightness(1.07)}
+}
+@media (min-width:960px){
+.app{grid-template-columns:220px minmax(0,1fr)}
+.tabs{padding:20px 12px}
+.tabs button{display:flex;align-items:center;justify-content:flex-start;gap:12px;min-height:48px;padding:0 14px;font-size:14px;font-stretch:87.5%}
+.tdot{left:30px}
+.pg{max-width:1120px;columns:2;column-gap:8px}
+.p-shower,.p-day{max-width:720px;columns:auto}
+.pg>.strip,.pg>.dayhead,.pg:not(.p-house)>.lockbar,.pg>.todo,.pg>.newc,.pg>.cd,.pg>.seg,.pg>.gal,.pg>.galnav,.pg>.back,.pg>.rhero,.pg>.f4,.pg>.stat,.p-resort>.btns,.p-res>.sec:first-child,.pg>.sec:has(+.todo),.p-house>.seg+.sec,.p-group>.seg+.sec{column-span:all}
+.pg>.card,.pg>.rcard,.pg>.room,.pg>.pc,.pg>.poll,.pg>.map,.pg>.links2,.pg>.edit,.pg>.facts,.pg>.sec,.pg>.thumbs,.pg>.lgnd,.rl li,.run,.av li,.food,.tl li,.wt{break-inside:avoid}
+.h3,.grp h3,.sec>h2,.p-house>.sec:has(+.room){break-after:avoid}
+/* відступи знизу, щоб обидві колонки починались на одній висоті */
+.pg:not(.p-shower):not(.p-day)>*{margin-top:0!important;margin-bottom:20px!important}
+.pg:not(.p-shower):not(.p-day)>:is(.h3,.sec:has(+.room),.sec:has(+.todo),.room,.pc,.rl,.map,.dayhead,.lgnd){margin-bottom:12px!important}
+.pg.p-resort:not(.p-day)>.back.back{margin-bottom:4px!important}
+.gal figure{flex-basis:31%}
+.pg>.cd{display:grid;grid-template-columns:minmax(0,1fr) 420px;align-items:center;gap:0 20px;padding:18px 20px}
+.cd p{font-size:16px;align-self:end}.cd small{grid-column:1;align-self:start}.cdg{grid-column:2;grid-row:1/span 2;margin:0}
+.dayhead h2{font-size:32px}
+.rhero{height:320px}.rhero h2{font-size:30px;left:20px}
+}
