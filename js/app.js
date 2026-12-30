@@ -32,7 +32,7 @@ const PRE=[['7:30','Підйом'],['8:00','Сніданок'],['9:00','Виїз
 const sv=(lvl,gear,rent,instr,sauna,food,allergy,brk,din)=>({lvl,gear,rent,instr,sauna,food,allergy,brk:brk||[],din:din||[]});
 const ski=(dep='9:00')=>PRE.map(([t,l,k])=>({t:k==='dep'?dep:l==='Починаємо кататись'?tm(mins(dep)+30):t,l,k}));
 function seed(){return{v:16,hsub:'house',theme:'system',prefs:{vib:true,shRem:true,pollRem:false},feat:{sched:false,shower:false,rooms:false,poll:false,checkin:false},shWin:{m:[420,540],e:[1080,1200]},fresh:{},slotLen:15,gsub:'people',role:'admin',tab:'today',page:null,sel:21,today:21,shDay:21,shSes:'m',tg:'https://t.me/',spotify:'https://open.spotify.com/',deezer:'https://www.deezer.com/',
-alert:{id:1,text:'Збір коло бусика о 16:30 біля Le Tour',at:'сьогодні, 12:10',read:['u1','u3','u5']},
+alert:null,
 baths:['Ванна','Душова'],
 users:[{id:'u1',adm:true,email:'vados@gmail.com',name:'Вадос',ava:'🪿',s:sv(3,'Лижі','Своє','Ні','Так','Їм усе','',['Омлет','Круасан і кава'],['Чилі сін карне з рисом','Фламкухен','Борщ із пампушками'])},
 {id:'u2',email:'olya@gmail.com',name:'Оля',ava:'🦊',s:sv(1,'Борд','Потрібен','Подумаю','Так','Вегетаріанське','Горіхи',['Мюслі з йогуртом','Овочі й фрукти'],['Паста з песто і капрезе','Стир-фрай з тофу і рисом','Вареники з картоплею і грибами'])},
