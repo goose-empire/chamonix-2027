@@ -1,6 +1,9 @@
 import { FIREBASE } from './config.js';
 const DEMO = !FIREBASE.apiKey || new URLSearchParams(location.search).has('demo');
 const IMG = 'assets/img/';
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ICON = IOS && navigator.standalone === true; // відкрито іконкою з головного екрана айфона
+const MAILK = 'chamonix-mail';
 let INVO = ''; // вкладка, де відкрито картку запрошення
 let BE = null, AUTH = null, READY = false, SEEN = {}, P = null, MODEL = null;
 
@@ -196,7 +199,7 @@ function vTodayFull(){const x=D(S.sel),r=R(x.res),mb=myBook(x.d);
  ${linksHTML()}
  `}
 
-let ED=null;
+let ED=null,LISTY=0;
 // Перетягування: години стоять на місці, рухаються лише самі пункти, тож день завжди за порядком часу
 function edMove(g,i,j){edSync();const a=ED[g],ts=sortT(a.map(x=>({t:x.t}))).map(x=>x.t),b=a.map(({t,...x})=>x);b.splice(j,0,...b.splice(i,1));ED[g]=b.map((x,k)=>({t:ts[k],...x}));render()}
 let DG=null;
@@ -404,12 +407,31 @@ function render(){if(!READY)return;if(S.tab==='shower'){S.tab='house';S.hsub='sh
  $('tabs').innerHTML=TABS.map(([k,l])=>`<button data-a="tab" data-v="${k}" aria-current="${S.tab===k}">${FEAT.some(f=>f[4]===k&&unseen(f[0]))?'<i class="tdot"></i>':''}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">${k==='set'&&S.users.some(u=>u.id===me()&&u.ava)?`<text x="12" y="19" text-anchor="middle" font-size="20" stroke="none" fill="currentColor">${esc(U(me()).ava)}</text>`:IC[k]}</svg>${l}</button>`).join('');
  if(S.page?.t==='day'&&(!ED||!isA()))S.page=null;
  {const pg=S.page?.t==='res'?'resort':S.page?.t==='day'?'day':S.tab==='house'&&S.hsub==='shower'?'shower':S.tab==='group'&&S.gsub==='food'?'food':S.tab;
- $('view').innerHTML=`<div class="pg p-${pg}">${S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)()}</div>`}save();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}
+ $('view').innerHTML=`<div class="pg p-${pg}">${S.page?.t==='res'?vResort():S.page?.t==='day'?vDayEdit():({today:vToday,res:vResList,house:vHouseTab,group:vGroup,set:vSet}[S.tab]||vToday)()}</div>`}save();navSync();if(INVO!==S.tab)INVO='';else if(S.inviteCode&&$('inv'))A.invite()}
 
 let tt,undo,buzzed=null,buzzedF=null;
 function toast(msg,un){undo=un;document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.innerHTML=`<span>${esc(msg)}</span>${un?'<button data-a="undo">Повернути</button>':''}`;$('app').append(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),3500)}
 function sheet(html,label){closeSheet();const s=document.createElement('div');s.className='scrim';s.id='scrim';s.innerHTML=`<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label||'Діалог')}"><div class="grab"></div>${html}</div>`;$('app').append(s);return s}
 function closeSheet(){$('scrim')?.remove()}
+
+// ===== Жест і кнопка «Назад» =====
+// Кожен відкритий шар (сторінка, картка, мапа, крок реєстрації) має свій запис в історії браузера.
+const obDepth=()=>({mail:1,sent:2,ride:1,food:2,room:3})[ob.step]||0;
+const layers=()=>(OBOPEN?obDepth():S.page?1:0)+($('scrim')?1:0)+($('viewer')?1:0);
+let NAVW=false,ED0='',WARNT=0;
+function navSync(){if(!READY||NAVW)return;const c=history.state?.d||0,w=layers();
+ if(w<c){NAVW=true;history.go(w-c)}else for(let i=c+1;i<=w;i++)history.pushState({d:i},'')}
+// Незбережене не губимо з першого разу: просимо повторити.
+function navKeep(dirty){if(!dirty||Date.now()-WARNT<4000){WARNT=0;document.querySelector('.toast')?.remove();return false}WARNT=Date.now();toast('Не збережено. Ще раз «назад», щоб закрити');return true}
+function navBack(){if($('viewer')){$('viewer').remove();return true}
+ if($('scrim')){if(navKeep($('scrim').dataset.dirty))return false;closeSheet();return true}
+ if(OBOPEN){if(ob.step==='mail')A.obGo('hi');else if(ob.step==='sent')A.obGo('mail');else A.obBack();return true}
+ if(S.page?.t==='day'){edSync();if(navKeep(JSON.stringify(ED)!==ED0))return false;A.edCancel();return true}
+ if(S.page){A.back();return true}return false}
+addEventListener('popstate',()=>{if(NAVW){NAVW=false;navSync();return}
+ const to=history.state?.d||0;NAVW=true;while(layers()>to&&navBack());NAVW=false;navSync()});
+new MutationObserver(()=>navSync()).observe($('app'),{childList:true});
+document.addEventListener('input',e=>{const x=e.target.closest('#scrim');if(x)x.dataset.dirty=1});
 function setPath(k,v){const p=k.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p.at(-1)]=v;save()}
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+' о '+tm(d.getHours()*60+d.getMinutes())};
 const top0=()=>{$('view').scrollTop=0};
@@ -533,8 +555,12 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <ul class="obl"><li><b>🏔️</b>Вся інфа про траси й хату</li><li><b>🚿</b>Забукай собі слот на душ</li><li><b>🗳</b>Проголосуй за вечерю</li></ul>
   <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn g" data-a="obGo" data-v="google"><b style="color:#4285f4">G</b> Увійти через Google</button><button class="btn ghost" data-a="obGo" data-v="mail">Увійти через імейл</button></div>
   ${DEMO?'<p class="note" style="text-align:center;margin-top:16px">Демо-режим: нічого нікуди не надсилається</p>':''}`}
- if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Твій вхід: ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і відкрий його.</p><div class="btns"><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
- if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2><p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`;
+ if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Твій вхід: ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і встав його сюди.</p><label class="f"><span>Посилання-запрошення</span><input class="in" id="o-inv" autocomplete="off" placeholder="https://…"></label><p class="oberr" id="oberr"></p><div class="btns" style="flex-direction:column"><button class="btn" data-a="obNext" data-v="inv">Далі</button><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
+ if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2>${ICON?`<p class="note">Лист для ${esc(ob.email)}. Може потрапити в «Спам».</p>
+  <ol class="obhow"><li>Тапни посилання в листі</li><li>Там тапни «Скопіювати вхід»</li><li>Повернись сюди й тапни «Вставити»</li></ol>
+  <label class="f"><span>Посилання для входу</span><input class="in" id="o-link" autocomplete="off" placeholder="https://…"></label>${nx('Вставити й увійти','link')}`:`<p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`}`;
+ if(st==='copy')h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>${ob.copied?'Скопійовано ✓':'Лишився один крок'}</h2><p class="note">${ob.copied?'Відкрий іконку «Шамоні 2027» на головному екрані й тапни «Вставити й увійти».':'Скопіюй вхід і встав його в іконці на головному екрані.'}</p>
+  <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn" data-a="obCopy">Скопіювати вхід</button><button class="btn ghost" data-a="obHere">Увійти тут, у браузері</button></div>`;
  if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">${BACKI}</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
   <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}`;
  if(st==='code')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Введи код</h2><p class="note">Ми надіслали 4 цифри на ${esc(ob.email)}. У тесті підійде будь-який код.</p>
@@ -561,7 +587,7 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <ol class="obhow">${(ob.os||'iPhone')==='iPhone'?'<li>Відкрий апку в Safari</li><li>Тапни «Поділитися» внизу</li><li>Обери «На початковий екран»</li>':'<li>Відкрий посилання в Chrome</li><li>Тапни ⋮ угорі праворуч</li><li>Обери «Додати на головний екран»</li>'}</ol></section>
   <p class="obfb"><b>💬</b><span>Не забудь дати Вадосу відгук, як пройшов процес — це важливо!</span></p>
   <div class="obfoot"><button class="btn wide" data-a="obEnter">Відкрити апку</button></div>`}
- o.innerHTML=h;o.scrollTop=0;later(()=>{const f=o.querySelector('input.in:not([type=checkbox])');if(f&&['mail','code'].includes(st))f.focus()})}
+ o.innerHTML=h;o.scrollTop=0;navSync();later(()=>{const f=o.querySelector('input.in:not([type=checkbox])');if(f&&['mail','code'].includes(st))f.focus()})}
 function obRead(){const st=ob.step,s=ob.s=ob.s||{},q=x=>document.querySelector('#ob '+x);
  if(st==='mail')ob.email=q('#o-mail').value.trim();
  if(st==='who'){ob.name=q('#o-name').value.trim();ob.ava=oget('ava')||q('input[name=oava]:checked')?.value}
@@ -625,8 +651,8 @@ const A={
   if(DEMO){U(me()).email=v;closeSheet();render();toast('Імейл змінено');return}
   try{await BE.changeEmail(v);closeSheet();toast('Надіслали лист на '+v+'. Підтверди — і імейл зміниться')}catch(e){$('m-err').textContent=e?.code==='auth/requires-recent-login'?'Вийди й увійди знову, потім спробуй ще раз':'Не вдалось: '+(e?.code||e?.message)}},
  logout:async()=>{if(DEMO){toast('У демо-режимі вийти не можна 🙂');return}await BE.signOut();location.reload()},
- openRes:(v,t)=>{S.page={t:'res',id:v,from:t.dataset.f||'list'};render();top0()},
- back:()=>{const f=S.page?.from;S.page=null;S.tab=f==='day'?'today':'res';render();top0()},
+ openRes:(v,t)=>{LISTY=$('view').scrollTop;S.page={t:'res',id:v,from:t.dataset.f||'list'};render();top0()},
+ back:()=>{const f=S.page?.from;S.page=null;S.tab=f==='day'?'today':'res';render();$('view').scrollTop=LISTY},
  toDay:v=>{S.sel=+v;S.page=null;S.tab='today';render();top0()},
  book:k=>{const[d,s]=k.split('-');const old=Object.keys(S.book).find(x=>x.startsWith(d+'-'+s+'-')&&S.book[x]===me());if(old)delete S.book[old];S.book[k]=me();const[, ,b,i]=k.split('-');render();toast((old?'Перенесено на ':'Заброньовано: ')+tm(SL[s].s+SLEN()*i)+' · '+S.baths[b],()=>{delete S.book[k];if(old)S.book[old]=me()})},
  unbook:k=>{delete S.book[k];render();toast('Слот скасовано',()=>{S.book[k]=me()})},
@@ -652,7 +678,7 @@ const A={
  invNew:()=>{const old=S.inviteCode;S.inviteCode=null;save();if(old)BE.del('invites',old).catch(fail);A.invite()},
  promo:()=>{navigator.clipboard?.writeText(PROMO.code).then(()=>toast('Код скопійовано'),()=>toast('Код: '+PROMO.code))},
  copy:()=>{navigator.clipboard?.writeText(invUrl(S.inviteCode||'DEMO')).then(()=>toast('Скопійовано'),()=>toast('Не вдалось скопіювати'))},
- editDay:()=>{ED=JSON.parse(JSON.stringify(D(S.sel)));S.page={t:'day'};render();top0()},
+ editDay:()=>{ED=JSON.parse(JSON.stringify(D(S.sel)));S.page={t:'day'};render();top0();edSync();ED0=JSON.stringify(ED)},
  edCancel:()=>{ED=null;S.page=null;render()},
  edAdd:v=>{edSync();ED[v].push({t:'',l:''});render();const ins=document.querySelectorAll(`#view [data-r^="${v}."][data-r$=".l"]`);ins[ins.length-1]?.focus()},
  edPre:v=>{edSync();const[t,l,k]=PRE[+v];ED.items.push(k?{t,l,k}:{t,l});render()},
@@ -674,7 +700,9 @@ const A={
  editMe:()=>{const u=U(me());sheet(`<h2>Мій профіль</h2><label class="f"><span>Юзернейм</span><input class="in" id="p-name" value="${esc(u.name)}" maxlength="20"></label><div class="f"><span>Аватарка</span>${avPick(u.ava,'ava',u.id)}</div>${survey(u.s)}<div class="btns" style="margin-top:18px"><button class="btn" data-a="meSave">Зберегти</button><button class="btn ghost" data-a="close">Скасувати</button></div>`)},
  meSave:()=>{const u=U(me()),sc=$('scrim');u.name=$('p-name').value.trim()||u.name;u.ava=sc.querySelector('input[name=ava]:checked')?.value||u.ava;{const ns=readSurvey(sc);ns.brk=u.s.brk;ns.din=u.s.din;u.s=ns}closeSheet();render();toast('Профіль збережено')},
  onboard:()=>{ob={step:'hi',s:{}};OBOPEN=true;onboard()},
- obGo:async v=>{if(v==='google'){if(DEMO){ob.email='tester@gmail.com';ob.via='google';ob.step='who';onboard();return}try{await BE.signInGoogle()}catch(e){toast('Не вдалось увійти: '+(e?.code||e?.message))}return}if(v==='mail')ob.via='mail';ob.step=v;onboard()},
+ obGo:async v=>{if(v==='google'){if(DEMO){ob.email='tester@gmail.com';ob.via='google';ob.step='who';onboard();return}try{await BE.signInGoogle()}catch(e){toast(/popup-blocked|not-supported/.test(e?.code)?'Вікно Google не відкрилось. Спробуй через імейл':'Не вдалось увійти: '+(e?.code||e?.message))}return}if(v==='mail')ob.via='mail';if(ICON)localStorage.removeItem(MAILK);ob.step=v;onboard()},
+ obCopy:()=>navigator.clipboard.writeText(location.href).then(()=>{ob.copied=true;onboard()},()=>toast('Не вдалось скопіювати')),
+ obHere:()=>{const u=new URL(location.href);u.searchParams.delete('app');location.replace(u.href)},
  obBack:()=>{obRead();const o=['who','ride','food','room'],i=o.indexOf(ob.step);if(i<=0&&!DEMO)return;ob.step=i>0?o[i-1]:'hi';onboard()},
  obRoom:v=>{ob.room=+v;const b=[...document.querySelectorAll('#ob [data-a=obRoom]')];b.forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));pop(b.find(x=>x.dataset.v===v));obFail('')},
  obOs:v=>{ob.os=v;const y=$('ob').scrollTop;onboard();$('ob').scrollTop=y},
@@ -683,6 +711,9 @@ const A={
  obNext:async(v,t)=>{obRead();
   if(v==='mail'){if(!/^\S+@\S+\.\S+$/.test(ob.email||''))return obFail('Схоже, в імейлі помилка');if(DEMO){ob.step='who';onboard();return}
    t.disabled=true;try{await BE.sendLink(ob.email);ob.step='sent'}catch(e){t.disabled=false;return obFail('Не вдалось надіслати: '+(e?.code||e?.message))}}
+  else if(v==='link'){const i=$('o-link');if(!i.value.trim())try{i.value=await navigator.clipboard.readText()}catch(e){i.focus();return obFail('Встав посилання в поле і тапни ще раз')}
+   t.disabled=true;try{await BE.signInPasted(ob.email,i.value)}catch(e){t.disabled=false;i.value='';obFail({'auth/bad-link':'Це не посилання для входу. Скопіюй його з листа','auth/invalid-action-code':'Посилання вже використане або застаріле. Надішли новий лист','auth/expired-action-code':'Посилання застаріле. Надішли новий лист','auth/invalid-email':'Посилання для іншого імейла'}[e?.code]||'Не вдалось увійти: '+(e?.code||e?.message))}return}
+  else if(v==='inv'){const x=$('o-inv').value.trim(),c=x.match(/[?&]i=([a-z0-9]+)/i)?.[1]||(/^[a-z0-9]{9}$/.test(x)?x:'');if(!c)return obFail('Це не схоже на посилання-запрошення');localStorage.setItem('chamonix-inv',c);gate();return}
   else if(v==='who'){if(!ob.name)return obFail('Напиши, як тебе звати');if(!ob.ava)return obFail('Обери тваринку');if(!DEMO&&!isA()&&!localStorage.getItem('chamonix-inv'))return obFail('Потрібне посилання-запрошення від Вадоса');obNew();ob.step='ride'}
   else if(v==='ride'){if(ob.s.lvl===undefined||ob.s.lvl==='')return obFail('Обери свій рівень');if(!ob.s.gear)return obFail('Лижі чи борд?');obSurvey();ob.step='food'}
   else if(v==='food'){obSurvey();if(!on('rooms')){ob.step='done';onboard();later(()=>{const a=$('obava');pop(a,'hop');burst(a,{...SNOW,n:18,spread:90})});return}ob.step='room'}
@@ -791,7 +822,7 @@ function fail(e,col){console.warn(e);const c=String(e?.code||'');
 
 // ===================== Старт =====================
 function gate(){if(DEMO)return;
- if(!AUTH){if(!OBOPEN||!['hi','mail','sent'].includes(ob.step)){ob={step:'hi',s:{}}}onboard();return}
+ if(!AUTH){if(!OBOPEN||!['hi','mail','sent'].includes(ob.step)){const m=ICON&&localStorage.getItem(MAILK);ob=m?{step:'sent',email:m,s:{}}:{step:'hi',s:{}}}onboard();return}
  if(!MODEL?._ready)return;
  const mem=S.users.some(u=>u.id===me());
  if(!mem&&!ob.uid){
@@ -807,6 +838,8 @@ applyTheme();
 let SEEDED=false;
 function seedModel(){const keep=S;S=seed();S.users.forEach(u=>{if(DOCS[u.id]&&!u.doc)u.doc=DOCS[u.id]});const X=extract();S=keep;X._ready=true;return X}
 (async()=>{
+ // Лист просили з іконки, а відкрився він у Safari: код одноразовий, тож не витрачаємо його тут, а віддаємо іконці.
+ {const p=new URLSearchParams(location.search);if(!DEMO&&IOS&&!ICON&&p.get('app')&&p.get('oobCode')){ob={step:'copy',s:{}};onboard();return}}
  const mod=DEMO?await import('./backend-demo.js'):await import('./backend-firebase.js');
  try{
   BE=await mod.createBackend({config:FIREBASE,seedModel,
