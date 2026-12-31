@@ -431,6 +431,14 @@ function navBack(){if($('viewer')){$('viewer').remove();return true}
 addEventListener('popstate',()=>{if(NAVW){NAVW=false;navSync();return}
  const to=history.state?.d||0;NAVW=true;while(layers()>to&&navBack());NAVW=false;navSync()});
 new MutationObserver(()=>navSync()).observe($('app'),{childList:true});
+// Зум самої апки вимкнено: Safari ігнорує user-scalable=no, тож гасимо жест тут. Мапу у .viewer щипок збільшує.
+['gesturestart','gesturechange'].forEach(t=>document.addEventListener(t,e=>e.preventDefault(),{passive:false}));
+let PZ=null;
+const pzAt=(e,p)=>{const[a,b]=e.touches,r=p.getBoundingClientRect();return{d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),x:(a.clientX+b.clientX)/2-r.left,y:(a.clientY+b.clientY)/2-r.top}};
+document.addEventListener('touchstart',e=>{PZ=null;const p=e.target.closest('.viewer .pane');if(!p||e.touches.length!==2)return;const i=$('mimg'),t=pzAt(e,p);PZ={p,i,d:t.d,w:parseFloat(i.style.width),fx:(p.scrollLeft+t.x)/i.offsetWidth,fy:(p.scrollTop+t.y)/i.offsetHeight}},{passive:true});
+document.addEventListener('touchmove',e=>{if(e.touches.length<2)return;e.preventDefault();if(!PZ)return;const{p,i}=PZ,t=pzAt(e,p);
+ i.style.width=Math.min(500,Math.max(innerWidth>=720?30:100,PZ.w*t.d/PZ.d))+'%';p.scrollLeft=PZ.fx*i.offsetWidth-t.x;p.scrollTop=PZ.fy*i.offsetHeight-t.y},{passive:false});
+document.addEventListener('touchend',e=>{if(e.touches.length<2)PZ=null});
 document.addEventListener('input',e=>{const x=e.target.closest('#scrim');if(x)x.dataset.dirty=1});
 function setPath(k,v){const p=k.split('.');let o=S;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p.at(-1)]=v;save()}
 const now=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return p(d.getDate())+'.'+p(d.getMonth()+1)+' о '+tm(d.getHours()*60+d.getMinutes())};

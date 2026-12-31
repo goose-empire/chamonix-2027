@@ -13,6 +13,8 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--out);color:var(--ink);font:14px/1.55 "Martian Mono",ui-monospace,monospace;font-stretch:87.5%;overflow:hidden;-webkit-tap-highlight-color:transparent}
+/* Апка не збільшується щипком і подвійним тапом, лише мапа у .viewer (js) */
+*{touch-action:pan-x pan-y}
 button,input,select,textarea{font:inherit;color:inherit;font-stretch:87.5%}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--st);outline-offset:2px}
@@ -207,7 +209,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .am{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .am li{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600}
 
-.slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.slot{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .pick{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
 .pick button{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;align-items:center;text-align:left;border:1.5px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;min-height:56px}
 .pick button[aria-pressed=true]{border-color:var(--st);background:var(--soft)}
@@ -451,7 +453,7 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .dragging .drag>:not(:first-child){transition:none;position:relative;z-index:2}
 .drag .grip{cursor:grabbing;color:var(--st)}
 .drag .in:not(:first-child){border-color:var(--st);box-shadow:0 6px 18px rgba(20,36,58,.28)}
-.erow .in{font-size:15px;padding:8px 10px}
+.erow .in{font-size:16px;padding:8px 10px}
 .x{border:0;background:var(--soft);border-radius:10px;color:var(--mut);font-size:16px}
 .quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .quick button{border:1.5px dashed var(--st);background:none;color:var(--st);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:700;min-height:36px}
