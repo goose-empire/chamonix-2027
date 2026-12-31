@@ -2,10 +2,40 @@
 const V = '10.12.2';
 const G = `https://www.gstatic.com/firebasejs/${V}/`;
 
+// iOS дає іконці на головному екрані окреме сховище і переносить туди з Safari лише cookies (з iOS 17.2).
+// Тому в Safari на айфоні тримаємо вхід і код запрошення в короткому cookie, а іконка забирає їх при першому запуску і стирає.
+const HAND = 'chamonix-hand', INV = 'chamonix-inv';
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const ICON = IOS && navigator.standalone === true;
+const setHand = (v, age) => { document.cookie = `${HAND}=${v}; Max-Age=${age}; Path=/; SameSite=Strict${location.protocol === 'https:' ? '; Secure' : ''}`; };
+const giveHand = u => {
+  if (!IOS || ICON) return;
+  const j = u?.toJSON(), i = localStorage.getItem(INV);
+  if (!j && !i) return setHand('', 0);
+  const user = j && { uid: j.uid, email: j.email, emailVerified: j.emailVerified, isAnonymous: j.isAnonymous,
+    providerData: j.providerData.map(p => ({ ...p, photoURL: null })), stsTokenManager: { refreshToken: j.stsTokenManager.refreshToken } };
+  setHand(encodeURIComponent(JSON.stringify({ i, user })), 3600);
+};
+const takeHand = apiKey => {
+  if (!ICON) return;
+  const c = document.cookie.split('; ').find(x => x.startsWith(HAND + '='));
+  if (!c) return;
+  setHand('', 0);
+  try {
+    const { i, user } = JSON.parse(decodeURIComponent(c.slice(HAND.length + 1)));
+    if (i && !localStorage.getItem(INV)) localStorage.setItem(INV, i);
+    // Звідси Firebase 10.12.2 сам бере вхід при старті, якщо в іконці ще ніхто не входив.
+    if (user) localStorage.setItem(`firebase:authUser:${apiKey}:[DEFAULT]`, JSON.stringify(user));
+  } catch (e) {}
+};
+// Посилання з листа, скопійоване з пошти: Gmail інколи загортає його в google.com/url?q=…
+const unwrap = t => { try { const u = new URL(t.trim()); return /(^|\.)google\.[a-z.]+$/.test(u.hostname) && u.searchParams.get('q') || u.href; } catch (e) { return ''; } };
+
 export async function createBackend({ config, onData, onAuth, onError }) {
   const [{ initializeApp }, A, F] = await Promise.all([
     import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')
   ]);
+  takeHand(config.apiKey);
   const app = initializeApp(config);
   const auth = A.getAuth(app);
   auth.languageCode = 'uk';
@@ -56,16 +86,16 @@ export async function createBackend({ config, onData, onAuth, onError }) {
     catch (e) { onError?.(e); }
     localStorage.removeItem('chamonix-mail');
     const u = new URL(location.href);
-    ['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'tenantId'].forEach(k => u.searchParams.delete(k));
+    ['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'tenantId', 'app'].forEach(k => u.searchParams.delete(k));
     history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
   }
-  try { await A.getRedirectResult(auth); } catch (e) { onError?.(e); }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) giveHand(auth.currentUser); });
 
   let memberUnsub = null;
   A.onAuthStateChanged(auth, async u => {
     unsubAll(); memberUnsub?.(); memberUnsub = null;
     COLS.forEach(c => { M[c] = {}; }); M._ready = false;
-    user = u;
+    user = u; giveHand(u);
     if (!u) { isAdmin = false; onAuth(null); return; }
     const adm = await checkAdmin(u);
     if (user !== u) return;
@@ -93,16 +123,21 @@ export async function createBackend({ config, onData, onAuth, onError }) {
     del: (col, id) => F.deleteDoc(F.doc(db, col, String(id))),
     async signInGoogle() {
       const p = new A.GoogleAuthProvider();
+      // Без запасного signInWithRedirect: authDomain на іншому домені, і Safari 16.1+, Chrome 115+ та Firefox 109+ його ламають.
       try { await A.signInWithPopup(auth, p); }
-      catch (e) {
-        if (['auth/popup-blocked', 'auth/operation-not-supported-in-this-environment', 'auth/cancelled-popup-request'].includes(e.code)) await A.signInWithRedirect(auth, p);
-        else if (e.code !== 'auth/popup-closed-by-user') throw e;
-      }
+      catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) throw e; }
     },
     async sendLink(email) {
       const u = new URL(location.href); u.hash = '';
+      if (ICON) u.searchParams.set('app', '1'); // лист відкриється в Safari, а вхід потрібен в іконці
       await A.sendSignInLinkToEmail(auth, email, { url: u.toString(), handleCodeInApp: true });
       localStorage.setItem('chamonix-mail', email);
+    },
+    async signInPasted(email, text) {
+      const l = unwrap(text);
+      if (!l || !A.isSignInWithEmailLink(auth, l)) throw Object.assign(new Error(), { code: 'auth/bad-link' });
+      await A.signInWithEmailLink(auth, email, l);
+      localStorage.removeItem('chamonix-mail');
     },
     signOut: () => { localStorage.removeItem(ADM); return A.signOut(auth); },
     changeEmail: email => A.verifyBeforeUpdateEmail(auth.currentUser, email)
