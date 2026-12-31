@@ -555,22 +555,29 @@ const OBP={who:1,ride:2,food:3,room:4,done:5};
 const rch=(n,opts,v,idx)=>`<div class="ch">${opts.map((o,i)=>{const val=idx?i:o;return `<label><input type="radio" name="o-${n}" value="${esc(val)}" ${v!==undefined&&v!==''&&String(v)===String(val)?'checked':''}><span>${esc(o)}</span></label>`}).join('')}</div>`;
 const oget=n=>document.querySelector(`#ob input[name="o-${n}"]:checked`)?.value;
 function obTop(){const i=OBP[ob.step]||0,tot=on('rooms')?4:3;if(!i)return '';return `<div class="obtop">${i<5&&(DEMO||i>1)?`<button class="obback" data-a="obBack" aria-label="Назад">${BACKI}</button>`:'<span></span>'}<div class="steps">${Array.from({length:tot},(_,k)=>`<i class="${k+1<=i?'on':''}"></i>`).join('')}</div><span class="obn">${i<5?i+' з '+tot:''}</span></div>`}
+let LINKED=false; // відкрито посилання з листа, але ще не знаємо імейла
+const authErr=e=>({'auth/quota-exceeded':'Листи на сьогодні скінчилися. Увійди через Google або спробуй завтра','auth/too-many-requests':'Забагато спроб. Зачекай трохи або увійди через Google','auth/network-request-failed':'Немає інтернету. Спробуй ще раз',
+ 'auth/bad-link':'Це не посилання для входу. Скопіюй його з листа','auth/argument-error':'Перевір імейл','auth/invalid-email':'Лист надіслали на інший імейл. Введи саме його',
+ 'auth/invalid-action-code':'Це посилання вже використане або застаріле. Надішли новий лист','auth/expired-action-code':'Це посилання застаріле. Надішли новий лист','auth/user-disabled':'Цей вхід вимкнено. Напиши Вадосу'}[e?.code]||'Не вдалось увійти: '+(e?.code||e?.message));
+const GBTN='<button class="btn g" data-a="obGo" data-v="google"><b style="color:#4285f4">G</b> Увійти через Google</button>';
 const obErr=t=>`<p class="oberr" id="oberr">${t||''}</p>`;
 function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.className='ob';o.id='ob';$('app').append(o)}OBOPEN=true;
  const st=ob.step,nx=(l,v)=>`<div class="obfoot"><p class="oberr" id="oberr"></p><button class="btn wide" data-a="obNext" data-v="${v}">${l}</button></div>`;let h='';
  if(st==='hi'){const[d]=cdParts();h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого · через ${d} ${pl(d,'день','дні','днів')}</p></div></div>
   <p class="inv"><span>🪿</span>Вадос кличе тебе на покатухи!</p>
   <ul class="obl"><li><b>🏔️</b>Вся інфа про траси й хату</li><li><b>🚿</b>Забукай собі слот на душ</li><li><b>🗳</b>Проголосуй за вечерю</li></ul>
-  <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn g" data-a="obGo" data-v="google"><b style="color:#4285f4">G</b> Увійти через Google</button><button class="btn ghost" data-a="obGo" data-v="mail">Увійти через імейл</button></div>
+  <div class="btns" style="flex-direction:column;margin-top:20px">${GBTN}<button class="btn ghost" data-a="obGo" data-v="mail">Увійти через імейл</button></div>
   ${DEMO?'<p class="note" style="text-align:center;margin-top:16px">Демо-режим: нічого нікуди не надсилається</p>':''}`}
  if(st==='noinv')h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>Потрібне запрошення</h2><p class="note">Твій вхід: ${esc(AUTH?.email||'')}. Апка тільки для учасників поїздки: попроси у Вадоса посилання-запрошення і встав його сюди.</p><label class="f"><span>Посилання-запрошення</span><input class="in" id="o-inv" autocomplete="off" placeholder="https://…"></label><p class="oberr" id="oberr"></p><div class="btns" style="flex-direction:column"><button class="btn" data-a="obNext" data-v="inv">Далі</button><button class="btn ghost" data-a="logout">Увійти іншим акаунтом</button></div>`;
- if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2>${ICON?`<p class="note">Лист для ${esc(ob.email)}. Може потрапити в «Спам».</p>
-  <ol class="obhow"><li>Тапни посилання в листі</li><li>Там тапни «Скопіювати вхід»</li><li>Повернись сюди й тапни «Вставити»</li></ol>
-  <label class="f"><span>Посилання для входу</span><input class="in" id="o-link" autocomplete="off" placeholder="https://…"></label>${nx('Вставити й увійти','link')}`:`<p class="note">Надіслали посилання для входу на ${esc(ob.email)}. Відкрий лист на цьому ж телефоні й тапни посилання. Лист може потрапити в «Спам».</p>`}`;
+ if(st==='sent')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Перевір пошту 📬</h2><p class="note">Лист для ${esc(ob.email)}. Може потрапити в «Спам».</p>
+  ${ICON?'<ol class="obhow"><li>Тапни посилання в листі</li><li>Там тапни «Скопіювати вхід»</li><li>Повернись сюди й тапни «Вставити»</li></ol>':'<p class="note">Тапни посилання в листі. Якщо лист на іншому пристрої, скопіюй посилання і встав тут.</p>'}
+  <label class="f"><span>Посилання для входу</span><input class="in" id="o-link" autocomplete="off" placeholder="https://…"></label>${nx('Вставити й увійти','link')}`;
+ if(st==='confirm')h=`<h2>Підтверди імейл</h2><p class="note">Введи той, на який прийшов лист</p>
+  <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Увійти','confirm')}<button class="btn ghost wide" style="margin-top:10px" data-a="obGo" data-v="hi">Увійти інакше</button>`;
  if(st==='copy')h=`<div class="hero"><img src="assets/img/logo-full.png" alt="Покатоси від Вадоса" width="87" height="96"><div><h1>Шамоні 2027</h1><p>20–27 лютого</p></div></div><h2>${ob.copied?'Скопійовано ✓':'Лишився один крок'}</h2><p class="note">${ob.copied?'Відкрий іконку «Шамоні 2027» на головному екрані й тапни «Вставити й увійти».':'Скопіюй вхід і встав його в іконці на головному екрані.'}</p>
   <div class="btns" style="flex-direction:column;margin-top:20px"><button class="btn" data-a="obCopy">Скопіювати вхід</button><button class="btn ghost" data-a="obHere">Увійти тут, у браузері</button></div>`;
  if(st==='mail')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="hi" aria-label="Назад">${BACKI}</button></div><h2>Твій імейл</h2><p class="note">Надішлемо посилання для входу, без паролів</p>
-  <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}`;
+  <label class="f"><span>Імейл</span><input class="in" type="email" id="o-mail" autocomplete="email" placeholder="name@gmail.com" value="${esc(ob.email||'')}"></label>${nx('Надіслати посилання','mail')}<div id="o-alt" class="btns" style="flex-direction:column;margin-top:10px" hidden>${GBTN}</div>`;
  if(st==='code')h=`<div class="obtop"><button class="obback" data-a="obGo" data-v="mail" aria-label="Назад">${BACKI}</button></div><h2>Введи код</h2><p class="note">Ми надіслали 4 цифри на ${esc(ob.email)}. У тесті підійде будь-який код.</p>
   <input class="in code" id="o-code" inputmode="numeric" maxlength="4" autocomplete="one-time-code" placeholder="••••">${nx('Увійти','code')}`;
  if(st==='who'){const cur=ob.ava||freeAv();h=`${obTop()}<h2>Як тебе звати в групі?</h2>
@@ -595,9 +602,9 @@ function onboard(){let o=$('ob');if(!o){o=document.createElement('div');o.classN
   <ol class="obhow">${(ob.os||'iPhone')==='iPhone'?'<li>Відкрий апку в Safari</li><li>Тапни «Поділитися» внизу</li><li>Обери «На початковий екран»</li>':'<li>Відкрий посилання в Chrome</li><li>Тапни ⋮ угорі праворуч</li><li>Обери «Додати на головний екран»</li>'}</ol></section>
   <p class="obfb"><b>💬</b><span>Не забудь дати Вадосу відгук, як пройшов процес — це важливо!</span></p>
   <div class="obfoot"><button class="btn wide" data-a="obEnter">Відкрити апку</button></div>`}
- o.innerHTML=h;o.scrollTop=0;navSync();later(()=>{const f=o.querySelector('input.in:not([type=checkbox])');if(f&&['mail','code'].includes(st))f.focus()})}
+ o.innerHTML=h;o.scrollTop=0;navSync();later(()=>{const f=o.querySelector('input.in:not([type=checkbox])');if(f&&['mail','code','confirm'].includes(st))f.focus()})}
 function obRead(){const st=ob.step,s=ob.s=ob.s||{},q=x=>document.querySelector('#ob '+x);
- if(st==='mail')ob.email=q('#o-mail').value.trim();
+ if(st==='mail'||st==='confirm')ob.email=q('#o-mail').value.trim();
  if(st==='who'){ob.name=q('#o-name').value.trim();ob.ava=oget('ava')||q('input[name=oava]:checked')?.value}
  if(st==='ride'){const l=oget('lvl');s.lvl=l===undefined?'':+l;s.gear=oget('gear')||'';s.rent=oget('rent')||'';s.instr=oget('instr')||''}
  if(st==='food'){s.food=oget('food')||'';s.allergy=q('#o-allergy').value.trim();s.sauna=oget('sauna')||'';s.brk=[...document.querySelectorAll('#ob input[name="s-brk"]:checked')].map(x=>x.value);s.din=[...document.querySelectorAll('#ob input[name="s-din"]:checked')].map(x=>x.value)}}
@@ -708,7 +715,7 @@ const A={
  editMe:()=>{const u=U(me());sheet(`<h2>Мій профіль</h2><label class="f"><span>Юзернейм</span><input class="in" id="p-name" value="${esc(u.name)}" maxlength="20"></label><div class="f"><span>Аватарка</span>${avPick(u.ava,'ava',u.id)}</div>${survey(u.s)}<div class="btns" style="margin-top:18px"><button class="btn" data-a="meSave">Зберегти</button><button class="btn ghost" data-a="close">Скасувати</button></div>`)},
  meSave:()=>{const u=U(me()),sc=$('scrim');u.name=$('p-name').value.trim()||u.name;u.ava=sc.querySelector('input[name=ava]:checked')?.value||u.ava;{const ns=readSurvey(sc);ns.brk=u.s.brk;ns.din=u.s.din;u.s=ns}closeSheet();render();toast('Профіль збережено')},
  onboard:()=>{ob={step:'hi',s:{}};OBOPEN=true;onboard()},
- obGo:async v=>{if(v==='google'){if(DEMO){ob.email='tester@gmail.com';ob.via='google';ob.step='who';onboard();return}try{await BE.signInGoogle()}catch(e){toast(/popup-blocked|not-supported/.test(e?.code)?'Вікно Google не відкрилось. Спробуй через імейл':'Не вдалось увійти: '+(e?.code||e?.message))}return}if(v==='mail')ob.via='mail';if(ICON)localStorage.removeItem(MAILK);ob.step=v;onboard()},
+ obGo:async v=>{if(v==='google'){if(DEMO){ob.email='tester@gmail.com';ob.via='google';ob.step='who';onboard();return}try{await BE.signInGoogle()}catch(e){toast(/popup-blocked|not-supported/.test(e?.code)?'Вікно Google не відкрилось. Спробуй через імейл':authErr(e))}return}if(v==='hi')LINKED=false;if(v==='mail')ob.via='mail';if(ICON)localStorage.removeItem(MAILK);ob.step=v;onboard()},
  obCopy:()=>navigator.clipboard.writeText(location.href).then(()=>{ob.copied=true;onboard()},()=>toast('Не вдалось скопіювати')),
  obHere:()=>{const u=new URL(location.href);u.searchParams.delete('app');location.replace(u.href)},
  obBack:()=>{obRead();const o=['who','ride','food','room'],i=o.indexOf(ob.step);if(i<=0&&!DEMO)return;ob.step=i>0?o[i-1]:'hi';onboard()},
@@ -718,9 +725,10 @@ const A={
  obEnter:()=>{$('ob')?.remove();OBOPEN=false;S.tab='today';S.page=null;render();top0();toast('Ласкаво просимо, '+U(ob.uid).name+'!')},
  obNext:async(v,t)=>{obRead();
   if(v==='mail'){if(!/^\S+@\S+\.\S+$/.test(ob.email||''))return obFail('Схоже, в імейлі помилка');if(DEMO){ob.step='who';onboard();return}
-   t.disabled=true;try{await BE.sendLink(ob.email);ob.step='sent'}catch(e){t.disabled=false;return obFail('Не вдалось надіслати: '+(e?.code||e?.message))}}
+   t.disabled=true;try{await BE.sendLink(ob.email);ob.step='sent'}catch(e){t.disabled=false;if(/quota|too-many/.test(e?.code)){$('o-alt').hidden=false;t.classList.add('ghost')}return obFail(authErr(e))}}
+  else if(v==='confirm'){if(!/^\S+@\S+\.\S+$/.test(ob.email||''))return obFail('Схоже, в імейлі помилка');t.disabled=true;try{await BE.signInPasted(ob.email);LINKED=false}catch(e){t.disabled=false;obFail(authErr(e))}return}
   else if(v==='link'){const i=$('o-link');if(!i.value.trim())try{i.value=await navigator.clipboard.readText()}catch(e){i.focus();return obFail('Встав посилання в поле і тапни ще раз')}
-   t.disabled=true;try{await BE.signInPasted(ob.email,i.value)}catch(e){t.disabled=false;i.value='';obFail({'auth/bad-link':'Це не посилання для входу. Скопіюй його з листа','auth/invalid-action-code':'Посилання вже використане або застаріле. Надішли новий лист','auth/expired-action-code':'Посилання застаріле. Надішли новий лист','auth/invalid-email':'Посилання для іншого імейла'}[e?.code]||'Не вдалось увійти: '+(e?.code||e?.message))}return}
+   t.disabled=true;try{await BE.signInPasted(ob.email,i.value)}catch(e){t.disabled=false;i.value='';obFail(authErr(e))}return}
   else if(v==='inv'){const x=$('o-inv').value.trim(),c=x.match(/[?&]i=([a-z0-9]+)/i)?.[1]||(/^[a-z0-9]{9}$/.test(x)?x:'');if(!c)return obFail('Це не схоже на посилання-запрошення');localStorage.setItem('chamonix-inv',c);gate();return}
   else if(v==='who'){if(!ob.name)return obFail('Напиши, як тебе звати');if(!ob.ava)return obFail('Обери тваринку');if(!DEMO&&!isA()&&!localStorage.getItem('chamonix-inv'))return obFail('Потрібне посилання-запрошення від Вадоса');obNew();ob.step='ride'}
   else if(v==='ride'){if(ob.s.lvl===undefined||ob.s.lvl==='')return obFail('Обери свій рівень');if(!ob.s.gear)return obFail('Лижі чи борд?');obSurvey();ob.step='food'}
@@ -830,14 +838,14 @@ function fail(e,col){console.warn(e);const c=String(e?.code||'');
 
 // ===================== Старт =====================
 function gate(){if(DEMO)return;
- if(!AUTH){if(!OBOPEN||!['hi','mail','sent'].includes(ob.step)){const m=ICON&&localStorage.getItem(MAILK);ob=m?{step:'sent',email:m,s:{}}:{step:'hi',s:{}}}onboard();return}
+ if(!AUTH){if(!OBOPEN||!['hi','mail','sent','confirm'].includes(ob.step)){const m=ICON&&localStorage.getItem(MAILK);ob=LINKED?{step:'confirm',s:{}}:m?{step:'sent',email:m,s:{}}:{step:'hi',s:{}}}onboard();return}
  if(!MODEL?._ready)return;
  const mem=S.users.some(u=>u.id===me());
  if(!mem&&!ob.uid){
   if(!isA()&&!localStorage.getItem('chamonix-inv')){ob={step:'noinv',s:{}};onboard();return}
-  if(!OBOPEN||['hi','mail','sent','noinv'].includes(ob.step)){ob={step:'who',s:{}};onboard()}
+  if(!OBOPEN||['hi','mail','sent','confirm','noinv'].includes(ob.step)){ob={step:'who',s:{}};onboard()}
   return}
- if(mem&&OBOPEN&&['hi','mail','sent','noinv'].includes(ob.step)){$('ob')?.remove();OBOPEN=false}
+ if(mem&&OBOPEN&&['hi','mail','sent','confirm','noinv'].includes(ob.step)){$('ob')?.remove();OBOPEN=false}
  if(mem&&!OBOPEN&&!U(me()).s?.gear&&!sessionStorage.getItem('ob-resumed')){sessionStorage.setItem('ob-resumed','1');const u=U(me());ob={step:'ride',s:{...u.s},uid:me(),name:u.name,ava:u.ava};onboard()}}
 
 document.addEventListener('focusout',()=>{if(RPEND)setTimeout(()=>{if(!busyView()&&S.page?.t!=='day'){RPEND=false;render()}},0)});
@@ -851,12 +859,13 @@ function seedModel(){const keep=S;S=seed();S.users.forEach(u=>{if(DOCS[u.id]&&!u
  const mod=DEMO?await import('./backend-demo.js'):await import('./backend-firebase.js');
  try{
   BE=await mod.createBackend({config:FIREBASE,seedModel,
+   onLink:()=>{LINKED=true},
    onAuth:u=>{AUTH=u;if(!u){READY=true;S.users=[];gate();return}},
    onData:M=>{if(!DEMO&&!M._ready)return;hydrate(M);READY=true;
     if(!DEMO&&isA()&&M._empty&&!M.trip?.main&&!SEEDED){SEEDED=true;P={trip:{},days:{},votes:{},resorts:{},members:P.members,private:P.private,avatars:P.avatars,bookings:{},seen:P.seen};persist()}
     gate();renderSoft();
     if(DEMO&&location.hash==='#join'&&!OBOPEN&&!ob.done){ob.done=1;S.role='user';S.tab='today';S.page=null;render();A.onboard()}},
-   onError:e=>toast('Помилка: '+(e?.code||e?.message||e))});
+   onError:e=>toast(String(e?.code||'').startsWith('auth/')?authErr(e):'Помилка: '+(e?.code||e?.message||e))});
  }catch(e){console.error(e);$('view').innerHTML='<div class="lock"><span class="li">⚠️</span><h3>Не вдалось запуститись</h3><p>Перевір інтернет і онови сторінку.</p></div>'}
 })();
 // Нова версія ставиться сама: перевірка при кожному поверненні в апку, перезапуск лише коли людина нічого не заповнює.

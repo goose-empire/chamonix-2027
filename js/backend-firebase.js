@@ -31,7 +31,7 @@ const takeHand = apiKey => {
 // Посилання з листа, скопійоване з пошти: Gmail інколи загортає його в google.com/url?q=…
 const unwrap = t => { try { const u = new URL(t.trim()); return /(^|\.)google\.[a-z.]+$/.test(u.hostname) && u.searchParams.get('q') || u.href; } catch (e) { return ''; } };
 
-export async function createBackend({ config, onData, onAuth, onError }) {
+export async function createBackend({ config, onData, onAuth, onError, onLink }) {
   const [{ initializeApp }, A, F] = await Promise.all([
     import(G + 'firebase-app.js'), import(G + 'firebase-auth.js'), import(G + 'firebase-firestore.js')
   ]);
@@ -78,16 +78,21 @@ export async function createBackend({ config, onData, onAuth, onError }) {
     if (isAdmin) { watchCol('private'); watchCol('seen'); }
   };
 
-  // Завершення входу за посиланням з листа.
-  if (A.isSignInWithEmailLink(auth, location.href)) {
-    let email = localStorage.getItem('chamonix-mail');
-    if (!email) email = window.prompt('Підтверди свій імейл') || '';
-    try { await A.signInWithEmailLink(auth, email, location.href); }
-    catch (e) { onError?.(e); }
-    localStorage.removeItem('chamonix-mail');
+  // Завершення входу за посиланням з листа. На іншому телефоні імейл невідомий: апка питає його на своєму екрані,
+  // а посилання лишається чинним, поки вхід не вдасться (window.prompt у вбудованих браузерах не працює).
+  let link = A.isSignInWithEmailLink(auth, location.href) ? location.href : '';
+  const dropLink = () => {
+    if (!link) return; link = '';
     const u = new URL(location.href);
     ['apiKey', 'oobCode', 'mode', 'lang', 'continueUrl', 'tenantId', 'app'].forEach(k => u.searchParams.delete(k));
-    history.replaceState(null, '', u.pathname + (u.search || '') + u.hash);
+    history.replaceState(history.state, '', u.pathname + (u.search || '') + u.hash);
+  };
+  if (link) {
+    const email = localStorage.getItem('chamonix-mail');
+    if (email) {
+      try { await A.signInWithEmailLink(auth, email, link); localStorage.removeItem('chamonix-mail'); dropLink(); }
+      catch (e) { if (e.code === 'auth/invalid-email') onLink?.(); else { dropLink(); onError?.(e); } }
+    } else onLink?.();
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) giveHand(auth.currentUser); });
 
@@ -103,6 +108,7 @@ export async function createBackend({ config, onData, onAuth, onError }) {
     // База порожня, лише якщо це підтвердив сервер. Тільки тоді апка заповнює її стартовим контентом.
     M._empty = false;
     if (isAdmin) F.getDocFromServer(F.doc(db, 'trip', 'main')).then(d => { if (user === u && !d.exists()) { M._empty = true; emit(); } }, () => {});
+    dropLink();
     onAuth({ uid: u.uid, email: u.email, admin: isAdmin });
     // Аватарки можуть бачити всі, хто увійшов: для вибору тваринки в реєстрації.
     waiting.add('me'); watchCol('avatars');
@@ -129,15 +135,17 @@ export async function createBackend({ config, onData, onAuth, onError }) {
     },
     async sendLink(email) {
       const u = new URL(location.href); u.hash = '';
+      const i = localStorage.getItem(INV);
+      if (i) u.searchParams.set('i', i); // щоб запрошення не загубилось, якщо лист відкриють на іншому телефоні
       if (ICON) u.searchParams.set('app', '1'); // лист відкриється в Safari, а вхід потрібен в іконці
       await A.sendSignInLinkToEmail(auth, email, { url: u.toString(), handleCodeInApp: true });
       localStorage.setItem('chamonix-mail', email);
     },
     async signInPasted(email, text) {
-      const l = unwrap(text);
+      const l = text === undefined ? link : unwrap(text);
       if (!l || !A.isSignInWithEmailLink(auth, l)) throw Object.assign(new Error(), { code: 'auth/bad-link' });
       await A.signInWithEmailLink(auth, email, l);
-      localStorage.removeItem('chamonix-mail');
+      localStorage.removeItem('chamonix-mail'); dropLink();
     },
     signOut: () => { localStorage.removeItem(ADM); return A.signOut(auth); },
     changeEmail: email => A.verifyBeforeUpdateEmail(auth.currentUser, email)
