@@ -497,13 +497,18 @@ const parseD=v=>{const m=String(v||'').trim().match(/^(\d{1,2})[.\/-](\d{1,2})[.
 const fmtD=dt=>String(dt.getDate()).padStart(2,'0')+'.'+String(dt.getMonth()+1).padStart(2,'0')+'.'+dt.getFullYear();
 const ageAt=(dob,at)=>{const b=parseD(dob),a=parseD(at);if(!b||!a)return null;let y=a.getFullYear()-b.getFullYear();if(a.getMonth()<b.getMonth()||a.getMonth()===b.getMonth()&&a.getDate()<b.getDate())y--;return y};
 const nightsOf=d=>{const a=parseD(d.arr||'20.02.2027'),b=parseD(d.dep||'27.02.2027');return a&&b?Math.max(0,Math.round((b-a)/864e5)):0};
+// Дату людина обирає в календарі телефона, а зберігаємо її, як і раніше, текстом ДД.ММ.РРРР.
+const isoD=v=>{const t=parseD(v);return t?[t.getFullYear(),t.getMonth()+1,t.getDate()].map((n,i)=>String(n).padStart(i?2:4,'0')).join('-'):''};
+const fromIso=v=>v?v.split('-').reverse().join('.'):'';
+const dobF=v=>{const iso=isoD(v),n=new Date();return `<label class="f"><span>Дата народження</span><span class="dtw${iso?'':' empty'}"><input type="date" class="in" data-ci="dob" value="${iso}" min="1920-01-01" max="${isoD(fmtD(n))}" autocomplete="bday"></span>${v&&!iso?`<small class="dtold">Було: ${esc(v)}</small>`:''}</label>`};
+document.addEventListener('input',e=>{const w=e.target.closest('.dtw');if(w)w.classList.toggle('empty',!e.target.value)});
 function ciForm(uid){const u=U(uid),d=u.doc||{},F=(k,l,ph,o={})=>`<label class="f"><span>${l}${o.opt?' <i class="opt">необов’язково</i>':''}</span><input class="in" data-ci="${k}" value="${esc(d[k]||o.def||'')}" placeholder="${esc(ph)}" ${o.im?`inputmode="${o.im}"`:''} ${o.ac?`autocomplete="${o.ac}"`:''} ${o.list?'list="cty" autocomplete="off"':''} maxlength="${o.max||60}"></label>`;
  sheet(`<div class="ah"><h2>Дані для чекіну</h2><button class="x shx" data-a="close" aria-label="Закрити">✕</button></div>
  <p class="note" style="margin:6px 0 0">Треба для туристичного збору. Твої дані бачиш тільки ти і Вадос.</p>
  <p class="cihint">✍️ Все інгліш, будь ласка, як у документах</p>
  <h3>Документ</h3>
  ${F('last','Прізвище','KOVALENKO',{ac:'family-name'})}${F('first','Ім’я (усі, як у документі)','OLHA',{ac:'given-name'})}
- <div class="two">${F('dob','Дата народження','ДД.ММ.РРРР',{im:'numeric',max:10})}${F('nat','Громадянство','Ukraine',{list:1})}</div>
+ <div class="two">${dobF(d.dob)}${F('nat','Громадянство','Ukraine',{list:1})}</div>
  ${F('pob','Місце народження','Місто, країна')}
  <div class="f"><span>Документ</span><div class="two"><select class="in" data-ci="dtype">${['Паспорт','ID-картка'].map(o=>`<option ${o===(d.dtype||'Паспорт')?'selected':''}>${o}</option>`).join('')}</select><input class="in" data-ci="dnum" value="${esc(d.dnum||'')}" placeholder="Номер" maxlength="20"></div></div>
  <h3>Адреса й контакти</h3>
@@ -514,9 +519,9 @@ function ciForm(uid){const u=U(uid),d=u.doc||{},F=(k,l,ph,o={})=>`<label class="
  <label class="cons"><input type="checkbox" data-ci="ok" ${d.ok?'checked':''}><span>Погоджуюсь, що Вадос передасть ці дані власнику шале для реєстрації й туристичного податку</span></label>
  <div class="obfoot" style="bottom:-20px"><p class="oberr" id="cierr"></p><button class="btn wide" data-a="ciSave" data-v="${uid}">Зберегти</button></div>`,'Дані для чекіну');
  later(()=>q('.sheet input[data-ci]')?.focus())}
-function ciRead(uid){const o={},pv=U(uid).doc||{};o.arr=pv.arr||'20.02.2027';o.dep=pv.dep||'27.02.2027';document.querySelectorAll('.sheet [data-ci]').forEach(el=>{o[el.dataset.ci]=el.type==='checkbox'?el.checked:el.value.trim()});o.last=o.last.toUpperCase();return o}
+function ciRead(uid){const o={},pv=U(uid).doc||{};o.arr=pv.arr||'20.02.2027';o.dep=pv.dep||'27.02.2027';document.querySelectorAll('.sheet [data-ci]').forEach(el=>{o[el.dataset.ci]=el.type==='checkbox'?el.checked:el.type==='date'?fromIso(el.value):el.value.trim()});o.last=o.last.toUpperCase();return o}
 function ciCheck(o){const miss=CI_REQ.filter(([k])=>!o[k]).map(x=>x[1]);if(miss.length)return 'Заповни: '+miss.join(', ').toLowerCase();
- if(!parseD(o.dob))return 'Дата народження у форматі ДД.ММ.РРРР';if(!parseD(o.arr)||!parseD(o.dep)||parseD(o.dep)<=parseD(o.arr))return 'Перевір дати заїзду й виїзду';
+ if(!parseD(o.dob))return 'Перевір дату народження';if(!parseD(o.arr)||!parseD(o.dep)||parseD(o.dep)<=parseD(o.arr))return 'Перевір дати заїзду й виїзду';
  if(/[а-яіїєґё]/i.test(o.last+o.first))return 'Ім’я й прізвище — латиницею, як у документі';if(/[а-яіїєґё]/i.test(o.nat+o.country+o.city+o.addr+o.pob))return 'Адресу, місто й країни пиши латиницею';if(!/^\S+@\S+\.\S+$/.test(o.email))return 'Схоже, в імейлі помилка';
  if(!o.ok)return 'Постав галочку згоди внизу';return ''}
 function ciAdminBlock(){if(!sees('checkin'))return '';const us=S.users,done=us.filter(ciDone),miss=us.filter(u=>!ciDone(u));
@@ -852,6 +857,11 @@ document.addEventListener('focusout',()=>{if(RPEND)setTimeout(()=>{if(!busyView(
 {const inv=new URLSearchParams(location.search).get('i');if(inv)localStorage.setItem('chamonix-inv',inv)}
 applyTheme();
 let SEEDED=false;
+// Старт інколи зависає на мережі (Google чекає відповіді до хвилини). Раз перезапускаємось самі, далі даємо кнопку.
+const stuck=t=>{$('view').innerHTML=`<div class="lock"><span class="li">🐌</span><h3>${t}</h3><p>Перевір інтернет.</p><button class="btn wide" id="again" style="margin-top:16px">Спробувати ще раз</button></div>`;$('again').onclick=()=>location.reload()};
+if(!DEMO)setTimeout(()=>{if(READY||$('ob')||LINKED||!q('#view>.boot'))return;
+ if(navigator.onLine&&!sessionStorage.getItem('chamonix-again')&&!new URLSearchParams(location.search).get('oobCode')){sessionStorage.setItem('chamonix-again','1');location.reload();return}
+ stuck('Довго вантажиться')},12000);
 function seedModel(){const keep=S;S=seed();S.users.forEach(u=>{if(DOCS[u.id]&&!u.doc)u.doc=DOCS[u.id]});const X=extract();S=keep;X._ready=true;return X}
 (async()=>{
  // Лист просили з іконки, а відкрився він у Safari: код одноразовий, тож не витрачаємо його тут, а віддаємо іконці.
@@ -866,7 +876,7 @@ function seedModel(){const keep=S;S=seed();S.users.forEach(u=>{if(DOCS[u.id]&&!u
     gate();renderSoft();
     if(DEMO&&location.hash==='#join'&&!OBOPEN&&!ob.done){ob.done=1;S.role='user';S.tab='today';S.page=null;render();A.onboard()}},
    onError:e=>toast(String(e?.code||'').startsWith('auth/')?authErr(e):'Помилка: '+(e?.code||e?.message||e))});
- }catch(e){console.error(e);$('view').innerHTML='<div class="lock"><span class="li">⚠️</span><h3>Не вдалось запуститись</h3><p>Перевір інтернет і онови сторінку.</p></div>'}
+ }catch(e){console.error(e);stuck('Не вдалось запуститись')}
 })();
 // Нова версія ставиться сама: перевірка при кожному поверненні в апку, перезапуск лише коли людина нічого не заповнює.
 if('serviceWorker' in navigator&&location.protocol==='https:'){
