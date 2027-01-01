@@ -374,6 +374,13 @@ main{overflow-y:auto;overscroll-behavior:contain;padding:0 0 28px}
 .rst{border:0;background:rgba(255,255,255,.12);color:#cfe0f1;border-radius:999px;width:32px;height:32px;font-size:15px;font-weight:800;flex:none}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
 .two .f{margin-top:14px}
+.f>.dtw{position:relative;display:block;font-weight:400;font-size:16px}
+.dtw .in{-webkit-appearance:none;appearance:none;min-width:0;height:47px;font-family:inherit;text-align:left}
+.dtw .in::-webkit-date-and-time-value{text-align:left;margin:0}
+.dtw.empty::after{content:'Обери';position:absolute;left:14px;top:0;line-height:47px;font-size:16px;color:var(--mut);pointer-events:none}
+.dtw.empty:focus-within::after{content:none}
+.dtw.empty .in:not(:focus)::-webkit-datetime-edit{color:transparent}
+.dtold{display:block;margin-top:4px;color:var(--mut);font-size:12px}
 .f .opt{font-style:normal;font-weight:500;color:var(--mut);font-size:11px}
 .cihint{margin:12px 0 0;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700}
 .cons{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;margin-top:18px;font-size:13px;font-weight:600;cursor:pointer}

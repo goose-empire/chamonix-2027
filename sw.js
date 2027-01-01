@@ -1,6 +1,6 @@
 // Офлайн-кеш апки. Дані з Firebase кешує сам Firestore, тут лише файли сайту.
 // Після оновлення файлів на хостингу зміни VERSION, щоб телефони підтягнули нове.
-const VERSION = 'chamonix-2027-v15';
+const VERSION = 'chamonix-2027-v16';
 const SHELL = [
   './', 'index.html', 'css/app.css', 'manifest.webmanifest',
   'js/app.js', 'js/config.js', 'js/backend-firebase.js', 'js/backend-demo.js',
@@ -15,7 +15,7 @@ self.addEventListener('install', e => {
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION && k !== 'firebase-sdk').map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 
@@ -24,6 +24,14 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (req.headers.has('range')) return; // частини PDF віддає мережа
+  // Код Firebase має версію в адресі й не міняється: спершу з кешу.
+  if (url.href.startsWith('https://www.gstatic.com/firebasejs/')) {
+    e.respondWith(caches.open('firebase-sdk').then(c => c.match(req.url).then(hit => hit || fetch(req).then(res => {
+      if (res.ok && res.type === 'cors') c.put(req.url, res.clone());
+      return res;
+    }))));
+    return;
+  }
   if (url.origin !== location.origin) return; // Firebase, CDN — без кешу тут
   const isAsset = url.pathname.includes('/assets/');
   if (isAsset) {

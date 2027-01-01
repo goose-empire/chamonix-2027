@@ -25,7 +25,7 @@ const takeHand = apiKey => {
     const { i, user } = JSON.parse(decodeURIComponent(c.slice(HAND.length + 1)));
     if (i && !localStorage.getItem(INV)) localStorage.setItem(INV, i);
     // Звідси Firebase 10.12.2 сам бере вхід при старті, якщо в іконці ще ніхто не входив.
-    if (user) localStorage.setItem(`firebase:authUser:${apiKey}:[DEFAULT]`, JSON.stringify(user));
+    if (user) { localStorage.setItem(`firebase:authUser:${apiKey}:[DEFAULT]`, JSON.stringify(user)); localStorage.setItem('chamonix-in', '1'); }
   } catch (e) {}
 };
 // Посилання з листа, скопійоване з пошти: Gmail інколи загортає його в google.com/url?q=…
@@ -37,7 +37,13 @@ export async function createBackend({ config, onData, onAuth, onError, onLink })
   ]);
   takeHand(config.apiKey);
   const app = initializeApp(config);
-  const auth = A.getAuth(app);
+  // На телефонах getAuth перед стартом чекає сторінку Google для вікна входу, інколи до хвилини.
+  // Тому, якщо людина вже входила, стартуємо без неї.
+  const IN = 'chamonix-in';
+  const known = !!localStorage.getItem(IN);
+  const auth = known
+    ? A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.browserSessionPersistence] })
+    : A.getAuth(app);
   auth.languageCode = 'uk';
   let db;
   try {
@@ -54,6 +60,8 @@ export async function createBackend({ config, onData, onAuth, onError, onLink })
   const unsubAll = () => { subs.forEach(u => u()); subs = []; attached = false; waiting = new Set(); };
   const err = k => e => { got(k); if (e && e.code !== 'permission-denied') onError?.(e); };
   const watchCol = name => { waiting.add(name); subs.push(F.onSnapshot(F.collection(db, name), s => {
+    // Без звʼязку порожній кеш видає себе за дані: свій профіль уже є, тож чекаємо справжній список.
+    if (name === 'members' && s.empty && s.metadata.fromCache && M.members[user?.uid]) return;
     M[name] = {}; s.forEach(d => { M[name][d.id] = d.data(); }); got(name);
   }, err(name))); };
   const watchDoc = (name, id) => { waiting.add(name); subs.push(F.onSnapshot(F.doc(db, name, id), d => {
@@ -101,6 +109,12 @@ export async function createBackend({ config, onData, onAuth, onError, onLink })
     unsubAll(); memberUnsub?.(); memberUnsub = null;
     COLS.forEach(c => { M[c] = {}; }); M._ready = false;
     user = u; giveHand(u);
+    if (u) localStorage.setItem(IN, '1');
+    else {
+      localStorage.removeItem(IN);
+      // Вхід більше не чинний: починаємо заново, щоб вікно Google було готове до натискання.
+      if (known && !link) { location.reload(); return; }
+    }
     if (!u) { isAdmin = false; onAuth(null); return; }
     const adm = await checkAdmin(u);
     if (user !== u) return;
@@ -118,7 +132,11 @@ export async function createBackend({ config, onData, onAuth, onError, onLink })
         M.members = { ...M.members, [u.uid]: d.data() };
         // Новий учасник: решту даних сервер віддасть лише після того, як збереже профіль.
         if (!d.metadata.hasPendingWrites) attachAll();
-      } else if (!attached) M.members = {};
+      } else {
+        // Порожньо лише в памʼяті телефона: чекаємо відповіді сервера, інакше апка запропонує реєстрацію вдруге.
+        if (d.metadata.fromCache) return;
+        if (!attached) M.members = {};
+      }
       got('me');
     }, err('me'));
   });
@@ -130,7 +148,7 @@ export async function createBackend({ config, onData, onAuth, onError, onLink })
     async signInGoogle() {
       const p = new A.GoogleAuthProvider();
       // Без запасного signInWithRedirect: authDomain на іншому домені, і Safari 16.1+, Chrome 115+ та Firefox 109+ його ламають.
-      try { await A.signInWithPopup(auth, p); }
+      try { await A.signInWithPopup(auth, p, A.browserPopupRedirectResolver); }
       catch (e) { if (!['auth/popup-closed-by-user', 'auth/cancelled-popup-request'].includes(e.code)) throw e; }
     },
     async sendLink(email) {
